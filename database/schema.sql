@@ -59,7 +59,8 @@ ALTER TABLE public.clientes ALTER COLUMN id_clientes ADD GENERATED ALWAYS AS IDE
 CREATE TABLE public.produtos (
     descricao character varying(120) NOT NULL,    
     id_produtos bigint NOT NULL,
-    preco numeric(18,2) NOT NULL
+    preco numeric(18,2) NOT NULL,
+    estoque numeric(18,4) DEFAULT 0 NOT NULL
 );
 
 
@@ -366,10 +367,14 @@ CREATE TABLE public.movimentosprodutos (
 	id_produtos int8 NOT NULL,
 	quantidade numeric(18, 4) NOT NULL,
 	tipo varchar(1) NOT NULL,
+	data_movimento timestamptz DEFAULT now() NOT NULL,
+	id_pedidos_itens int8 NULL,
 	CONSTRAINT movimentosprodutos_pk PRIMARY KEY (id_movimentoprodutos),
-	CONSTRAINT movimentosprodutos_produtos_fk FOREIGN KEY (id_produtos) REFERENCES public.produtos(id_produtos)
+	CONSTRAINT movimentosprodutos_produtos_fk FOREIGN KEY (id_produtos) REFERENCES public.produtos(id_produtos),
+	CONSTRAINT movimentosprodutos_pedidos_itens_fk FOREIGN KEY (id_pedidos_itens) REFERENCES public.pedidos_itens(id_pedidos_itens)
 );
-CREATE INDEX movimentosprodutos_id_produtos_idx ON public.movimentosprodutos (id_produtos,tipo);
+CREATE INDEX movimentosprodutos_produto_data_idx ON public.movimentosprodutos (id_produtos,data_movimento);
+CREATE INDEX movimentosprodutos_pedidos_itens_idx ON public.movimentosprodutos (id_pedidos_itens);
 
 
 --
