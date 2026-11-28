@@ -31,3 +31,5 @@ npx tsc --init
 - Editado arquivo tsconfig.json e descomentado as linhas:
 "rootDir": "./src",
 "outDir": "./dist",
+- Banco de dados instalar com o psql, a partir da pasta do projeto:
+psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f database/schema.sql
