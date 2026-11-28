@@ -1,0 +1,364 @@
+--
+-- PostgreSQL database dump
+--
+
+-- Dumped from database version 12.22
+-- Dumped by pg_dump version 17.0
+
+SET statement_timeout = 0;
+SET lock_timeout = 0;
+SET idle_in_transaction_session_timeout = 0;
+SET client_encoding = 'UTF8';
+SET standard_conforming_strings = on;
+SET check_function_bodies = false;
+SET xmloption = content;
+SET client_min_messages = warning;
+SET row_security = off;
+
+--
+-- Name: public; Type: SCHEMA; Schema: -; Owner: -
+--
+
+-- *not* creating schema, since initdb creates it
+
+
+SET default_tablespace = '';
+
+SET default_table_access_method = heap;
+
+--
+-- Name: clientes; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.clientes (
+    id_clientes bigint NOT NULL,
+    nome character varying(100) NOT NULL,
+    email character varying(250) NOT NULL,
+    cpf character varying(11) NOT NULL
+);
+
+
+--
+-- Name: clientes_id_clientes_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.clientes ALTER COLUMN id_clientes ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.clientes_id_clientes_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: produtos; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.produtos (
+    descricao character varying(120) NOT NULL,
+    quantidade numeric(18,4) NOT NULL,
+    id_produtos bigint NOT NULL,
+    preco numeric(18,2) NOT NULL
+);
+
+
+--
+-- Name: produtos_id_produtos_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.produtos ALTER COLUMN id_produtos ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.produtos_id_produtos_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: pagamentos; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.pagamentos (
+    id_pagamentos bigint NOT NULL,
+    id_pedidos bigint NOT NULL,
+    date date NOT NULL,
+    forma character varying(50) NOT NULL,
+    valor numeric(18,2) NOT NULL
+);
+
+
+--
+-- Name: pagamentos_id_pagamentos_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.pagamentos ALTER COLUMN id_pagamentos ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.pagamentos_id_pagamentos_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: pedidos; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.pedidos (
+    id_pedidos bigint NOT NULL,
+    data timestamp with time zone NOT NULL,
+    status character varying(20) NOT NULL,
+    id_clientes bigint NOT NULL
+);
+
+
+--
+-- Name: pedidos_id_pedidos_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.pedidos ALTER COLUMN id_pedidos ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.pedidos_id_pedidos_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: pedidos_itens; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.pedidos_itens (
+    id_pedidos_itens bigint NOT NULL,
+    id_pedidos bigint NOT NULL,
+    id_produtos bigint NOT NULL,
+    quantidade numeric(18,4) NOT NULL,
+    preco_unitario numeric(18,2) NOT NULL
+);
+
+
+--
+-- Name: pedidos_itens_id_pedidos_itens_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.pedidos_itens ALTER COLUMN id_pedidos_itens ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.pedidos_itens_id_pedidos_itens_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Data for Name: clientes; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+-- (tabela sem registros no dump)
+
+
+--
+-- Data for Name: pagamentos; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+-- (tabela sem registros no dump)
+
+
+--
+-- Data for Name: pedidos; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+-- (tabela sem registros no dump)
+
+
+--
+-- Data for Name: pedidos_itens; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+-- (tabela sem registros no dump)
+
+
+--
+-- Data for Name: produtos; Type: TABLE DATA; Schema: public; Owner: -
+--
+
+-- (tabela sem registros no dump)
+
+
+--
+-- Name: clientes_id_clientes_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.clientes_id_clientes_seq', 1, false);
+
+
+--
+-- Name: produtos_id_produtos_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.produtos_id_produtos_seq', 1, false);
+
+
+--
+-- Name: pagamentos_id_pagamentos_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.pagamentos_id_pagamentos_seq', 1, false);
+
+
+--
+-- Name: pedidos_id_pedidos_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.pedidos_id_pedidos_seq', 1, false);
+
+
+--
+-- Name: pedidos_itens_id_pedidos_itens_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+--
+
+SELECT pg_catalog.setval('public.pedidos_itens_id_pedidos_itens_seq', 1, false);
+
+
+--
+-- Name: clientes clientes_cpf_uk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.clientes
+    ADD CONSTRAINT clientes_cpf_uk UNIQUE (cpf);
+
+
+--
+-- Name: clientes clientes_email_uk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.clientes
+    ADD CONSTRAINT clientes_email_uk UNIQUE (email);
+
+
+--
+-- Name: clientes clientes_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.clientes
+    ADD CONSTRAINT clientes_pk PRIMARY KEY (id_clientes);
+
+
+--
+-- Name: produtos produtos_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.produtos
+    ADD CONSTRAINT produtos_pk PRIMARY KEY (id_produtos);
+
+
+--
+-- Name: produtos produtos_descricao_uk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.produtos
+    ADD CONSTRAINT produtos_descricao_uk UNIQUE (descricao);
+
+--
+-- Name: pagamentos pagamentos_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.pagamentos
+    ADD CONSTRAINT pagamentos_pk PRIMARY KEY (id_pagamentos);
+
+
+--
+-- Name: pedidos_itens pedidos_itens_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.pedidos_itens
+    ADD CONSTRAINT pedidos_itens_pk PRIMARY KEY (id_pedidos_itens);
+
+
+--
+-- Name: pedidos pedidos_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.pedidos
+    ADD CONSTRAINT pedidos_pk PRIMARY KEY (id_pedidos);
+
+
+--
+-- Name: clientes_nome_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX clientes_nome_idx ON public.clientes USING btree (nome);
+
+
+--
+-- Name: pagamentos_id_pedidos_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX pagamentos_id_pedidos_idx ON public.pagamentos USING btree (id_pedidos);
+
+
+--
+-- Name: pedidos_id_clientes_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX pedidos_id_clientes_idx ON public.pedidos USING btree (id_clientes);
+
+
+--
+-- Name: pedidos_itens_id_pedidos_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX pedidos_itens_id_pedidos_idx ON public.pedidos_itens USING btree (id_pedidos);
+
+
+--
+-- Name: pedidos_itens_id_produtos_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX pedidos_itens_id_produtos_idx ON public.pedidos_itens USING btree (id_produtos);
+
+
+--
+-- Name: pagamentos pagamentos_pedidos_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.pagamentos
+    ADD CONSTRAINT pagamentos_pedidos_fk FOREIGN KEY (id_pedidos) REFERENCES public.pedidos(id_pedidos);
+
+
+--
+-- Name: pedidos pedidos_clientes_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.pedidos
+    ADD CONSTRAINT pedidos_clientes_fk FOREIGN KEY (id_clientes) REFERENCES public.clientes(id_clientes);
+
+
+--
+-- Name: pedidos_itens pedidos_itens_pedidos_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.pedidos_itens
+    ADD CONSTRAINT pedidos_itens_pedidos_fk FOREIGN KEY (id_pedidos) REFERENCES public.pedidos(id_pedidos);
+
+
+--
+-- Name: pedidos_itens pedidos_itens_produtos_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.pedidos_itens
+    ADD CONSTRAINT pedidos_itens_produtos_fk FOREIGN KEY (id_produtos) REFERENCES public.produtos(id_produtos);
+
+
+--
+-- PostgreSQL database dump complete
+--
+
