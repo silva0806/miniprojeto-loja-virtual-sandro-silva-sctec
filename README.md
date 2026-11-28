@@ -17,3 +17,17 @@ Desenvolver uma aplicação capaz de:
 - utilizar recursos da linguagem TypeScript, programação orientada a objetos e programação assíncrona;
 - documentar a instalação, execução e utilização da aplicação no arquivo README.md
 
+# Instalação
+Utilizando o terminal foi executado, nessa ordem, os comando a seguir.
+- Criação da pasta do projeto:
+mkdir miniprojeto-loja-virtual-sandro-silva-sctec && cd miniprojeto-loja-virtual-sandro-silva-sctec
+- Inicialização do projeto:
+miniprojeto-loja-virtual-sandro-silva-sctec
+- Instalado o TypeScript localmente no projeto:
+npm install -D typescript @types/node
+- Gerado o arquivo de configuração tsconfig.json:
+npx tsc --init
+- Criado as pasta src e dist
+- Editado arquivo tsconfig.json e descomentado as linhas:
+"rootDir": "./src",
+"outDir": "./dist",
