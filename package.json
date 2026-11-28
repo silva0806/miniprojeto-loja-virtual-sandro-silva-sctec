@@ -4,6 +4,7 @@
   "description": "Miniprojeto de uma loja virtual com cadastro de cliente, cadastro de produtos, controle de estoque, pedidos e pagamentos",
   "main": "index.js",
   "scripts": {
+    "dev": "tsx watch src/main.ts",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
@@ -20,9 +21,12 @@
   "homepage": "https://github.com/silva0806/miniprojeto-loja-virtual-sandro-silva-sctec#readme",
   "devDependencies": {
     "@types/node": "^26.6.11",
+    "@types/pg": "^8.23.1",
+    "tsx": "^4.23.15",
     "typescript": "^7.0.2"
   },
   "dependencies": {
-    "dotenv": "^18.0.10"
+    "dotenv": "^18.0.10",
+    "pg": "^8.23.1"
   }
 }

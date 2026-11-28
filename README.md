@@ -28,8 +28,12 @@ npm install -D typescript @types/node
 - Gerado o arquivo de configuração tsconfig.json:
 npx tsc --init
 - Criado as pasta src e dist
-- Editado arquivo tsconfig.json e descomentado as linhas:
-"rootDir": "./src",
-"outDir": "./dist",
+- Editado arquivo tsconfig.json e descomentado as linhas "rootDir": "./src" e "outDir": "./dist", alterar "verbatimModuleSyntax": false
 - Banco de dados instalar com o psql, a partir da pasta do projeto:
 psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f database/schema.sql
+- pacotes do postgres, executar
+npm install pg 
+npm install dotenv
+npm install -D @types/pg
+- pacote debug, instale
+npm install -D tsx
