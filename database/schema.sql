@@ -57,8 +57,7 @@ ALTER TABLE public.clientes ALTER COLUMN id_clientes ADD GENERATED ALWAYS AS IDE
 --
 
 CREATE TABLE public.produtos (
-    descricao character varying(120) NOT NULL,
-    quantidade numeric(18,4) NOT NULL,
+    descricao character varying(120) NOT NULL,    
     id_produtos bigint NOT NULL,
     preco numeric(18,2) NOT NULL
 );
@@ -356,6 +355,21 @@ ALTER TABLE ONLY public.pedidos_itens
 
 ALTER TABLE ONLY public.pedidos_itens
     ADD CONSTRAINT pedidos_itens_produtos_fk FOREIGN KEY (id_produtos) REFERENCES public.produtos(id_produtos);
+
+
+--
+-- Name: movimentosprodutos; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.movimentosprodutos (
+	id_movimentoprodutos int8 GENERATED ALWAYS AS IDENTITY NOT NULL,
+	id_produtos int8 NOT NULL,
+	quantidade numeric(18, 4) NOT NULL,
+	tipo varchar(1) NOT NULL,
+	CONSTRAINT movimentosprodutos_pk PRIMARY KEY (id_movimentoprodutos),
+	CONSTRAINT movimentosprodutos_produtos_fk FOREIGN KEY (id_produtos) REFERENCES public.produtos(id_produtos)
+);
+CREATE INDEX movimentosprodutos_id_produtos_idx ON public.movimentosprodutos (id_produtos,tipo);
 
 
 --
