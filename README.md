@@ -1,5 +1,5 @@
 # miniprojeto-loja-virtual-sandro-silva-sctec
-Miniprojeto de uma loja virtual com cadastro de cliente, cadastro de produtos, controle de estoque, pedidos e pagamentos
+Miniprojeto de uma loja virtual com cadastro de clientes, cadastro de produtos, controle de estoque, pedidos e pagamentos
 
 # Autor
 - Sandro Luis da Silva
