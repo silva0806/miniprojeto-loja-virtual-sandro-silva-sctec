@@ -75,23 +75,19 @@ export function isValidEmail(email: string): boolean {
 }
 
 export async function createClient(client: Omit<Client, 'id'>): Promise<number> {
-    if (!isValidEmail(client.email)) {
-        console.log(`Informe um email válido para o cliente: "${client.nome}"`);
-        return -1;
-    }
-
-    if (await findClientByEmail(client.email)) {
-        console.log(`Já existe um cliente com o email: "${client.email}"`);
-        return -1;
-    }
-
-    if (await findClientByCpf(client.cpf)) {
-        console.log(`Já existe um cliente com o cpf: "${client.cpf}"`);
-        return -1;
-    }
-
     let connection: PoolClient | undefined;
     try {
+        if (!isValidEmail(client.email)) {
+            throw new Error(`Informe um email válido para o cliente: "${client.nome}"`);
+        }
+
+        if (await findClientByEmail(client.email)) {
+            throw new Error(`Já existe um cliente com o email: "${client.email}"`);
+        }
+
+        if (await findClientByCpf(client.cpf)) {
+            throw new Error(`Já existe um cliente com o cpf: "${client.cpf}"`);
+        }
         connection = await pool.connect();
         const result = await connection.query<Client>(
             `INSERT INTO clientes (nome, email, cpf) VALUES ($1, $2, $3) RETURNING id_clientes::integer as id`,
@@ -110,5 +106,4 @@ export async function createClient(client: Omit<Client, 'id'>): Promise<number> 
     } finally {
         connection?.release();
     }
-
-} 
+}

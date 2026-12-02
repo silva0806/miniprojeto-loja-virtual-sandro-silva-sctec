@@ -1,10 +1,11 @@
 import { LineCharacter } from './constants';
+import { Client } from './types';
 import { pool } from './database';
-import { 
-    findClienteById, 
+import {
+    findClienteById,
     listClients,
-    createClient
- } from './clients';
+    createClient,    
+} from './clients';
 
 async function connectToDatabase() {
     console.log(LineCharacter);
@@ -39,16 +40,16 @@ async function findClient() {
 async function listAllClients() {
     try {
         //listando clientes        
-        const list = await listClients();        
+        const list = await listClients();
         let clientsList = LineCharacter + '\n';
         clientsList += 'Listagem de Clientes' + '\n';
         clientsList += LineCharacter + '\n';
         clientsList += 'ID | Nome             | CPF           | email' + '\n';
         clientsList += LineCharacter + '\n';
         for (const cliente of list) {
-            clientsList += 
+            clientsList +=
                 `${cliente.id} | ${cliente.nome.padEnd(16)} | ${cliente.cpf} | ${cliente.email}`
-             + '\n';
+                + '\n';
         }
         clientsList += LineCharacter;
 
@@ -59,24 +60,16 @@ async function listAllClients() {
     }
 }
 
-async function createNewClient() {
+async function createNewClient(client: Omit<Client, 'id'>) {
     try {
-        // criando um novo cliente
-        const dateTimeNow =  Date.now().toString();
-        const cpf = dateTimeNow.slice(-11);
-        const nome = 'Cliente ' + cpf;
-        const email = 'Cliente.' + cpf + '@example.com';
-        
-        const newClient = {
-            nome: nome,
-            email: email,
-            cpf: cpf
-        };
-        const clientId = await createClient(newClient);
+        const clientId = await createClient(client);
+
         console.log(`Cliente cadastrado com sucesso! ID: ${clientId}`);
+
     } catch (error) {
-        console.error('Erro ao cadastrar cliente:', error);
+        //console.error('Erro ao cadastrar cliente:', error);
     }
+
 }
 
 async function main() {
@@ -85,9 +78,44 @@ async function main() {
 
     await findClient();
 
-    await createNewClient();
+    // criando um novo cliente
+    let dateTimeNow = Date.now().toString();
+    let cpf = dateTimeNow.slice(-11);
+    let nome = 'Cliente ' + cpf;
+    const email = 'Cliente.' + cpf + '@example.com';
+
+    const newClient = {
+        nome: nome,
+        email: email,
+        cpf: cpf
+    };
+    await createNewClient(newClient);
+
+    // criando um novo cliente
+    dateTimeNow = Date.now().toString();
+    cpf = dateTimeNow.slice(-11);
+    nome = 'Cliente ' + cpf;
+    const emailError = 'Cliente.' + cpf + 'example.com'; // Proposital email errado para testar a validação de email
+
+    const newClientError = {
+        nome: nome,
+        email: emailError,
+        cpf: cpf
+    };
+    await createNewClient(newClientError);
 
     await listAllClients();
+
+    // criando um novo cliente
+    const clientOk = {
+        id: 1,
+        nome: 'Marcelo Vieira ' + Date.now().toString(),
+        email: 'marcelo.vieira@example.com',
+        cpf: '99999999999'
+    };
+    
+    await listAllClients();
+
 
 }
 
