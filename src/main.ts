@@ -4,7 +4,8 @@ import { pool } from './database';
 import {
     findClienteById,
     listClients,
-    createClient,    
+    createClient,
+    updateClient
 } from './clients';
 
 async function connectToDatabase() {
@@ -72,6 +73,18 @@ async function createNewClient(client: Omit<Client, 'id'>) {
 
 }
 
+async function updateExistingClient(client: Client) {
+    try {
+        await updateClient(client);
+
+        console.log(`Cliente atualizado com sucesso! ID: ${client.id}`);
+
+    } catch (error) {
+
+    }
+
+}
+
 async function main() {
 
     await connectToDatabase();
@@ -113,9 +126,18 @@ async function main() {
         email: 'marcelo.vieira@example.com',
         cpf: '99999999999'
     };
-    
-    await listAllClients();
+    await updateExistingClient(clientOk);
 
+    const clientError = {
+        id: 1,
+        nome: 'Marcelo Vieira ' + Date.now().toString(),
+        email: 'thiago.ramos@example.com', // email de outro cliente
+        cpf: '99999999999'
+    };
+
+    await updateExistingClient(clientError);
+
+    await listAllClients();
 
 }
 
