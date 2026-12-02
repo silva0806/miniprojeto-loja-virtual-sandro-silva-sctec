@@ -1,0 +1,4 @@
+https://www.freecodecamp.org/portuguese/news/date-now-em-javascript-como-obter-a-data-atual-em-javascript/
+https://stackoverflow.com/questions/10003683/how-can-i-extract-a-number-from-a-string-in-javascript
+https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/String/slice
+https://pt.stackoverflow.com/questions/278167/mascara-para-cpf-ou-cnpj-sem-usar-plugins

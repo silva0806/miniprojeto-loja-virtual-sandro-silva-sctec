@@ -2,7 +2,8 @@ import { LineCharacter } from './constants';
 import { pool } from './database';
 import { 
     findClienteById, 
-    listClients
+    listClients,
+    createClient
  } from './clients';
 
 async function connectToDatabase() {
@@ -58,12 +59,33 @@ async function listAllClients() {
     }
 }
 
+async function createNewClient() {
+    try {
+        // criando um novo cliente
+        const dateTimeNow =  Date.now().toString();
+        const cpf = dateTimeNow.slice(-11);
+        const nome = 'Cliente ' + cpf;
+        const email = 'Cliente.' + cpf + '@example.com';
+        
+        const newClient = {
+            nome: nome,
+            email: email,
+            cpf: cpf
+        };
+        const clientId = await createClient(newClient);
+        console.log(`Cliente cadastrado com sucesso! ID: ${clientId}`);
+    } catch (error) {
+        console.error('Erro ao cadastrar cliente:', error);
+    }
+}
 
 async function main() {
 
     await connectToDatabase();
 
     await findClient();
+
+    await createNewClient();
 
     await listAllClients();
 
