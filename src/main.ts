@@ -5,7 +5,8 @@ import {
     findClienteById,
     listClients,
     createClient,
-    updateClient
+    updateClient,
+    deleteClient
 } from './clients';
 
 async function connectToDatabase() {
@@ -61,11 +62,12 @@ async function listAllClients() {
     }
 }
 
-async function createNewClient(client: Omit<Client, 'id'>) {
+async function createNewClient(client: Omit<Client, 'id'>): Promise<number | undefined> {
     try {
         const clientId = await createClient(client);
 
         console.log(`Cliente cadastrado com sucesso! ID: ${clientId}`);
+        return clientId;
 
     } catch (error) {
         //console.error('Erro ao cadastrar cliente:', error);
@@ -85,6 +87,17 @@ async function updateExistingClient(client: Client) {
 
 }
 
+async function deleteExistingClient(id: number) {
+    try {
+        const deleted = await deleteClient(id);
+        if (deleted) {
+            console.log(`Cliente com ID ${id} deletado com sucesso!`);
+        }
+    } catch (error) {
+
+    }
+}
+
 async function main() {
 
     await connectToDatabase();
@@ -102,7 +115,7 @@ async function main() {
         email: email,
         cpf: cpf
     };
-    await createNewClient(newClient);
+    const newClientid = await createNewClient(newClient);
 
     // criando um novo cliente
     dateTimeNow = Date.now().toString();
@@ -136,6 +149,19 @@ async function main() {
     };
 
     await updateExistingClient(clientError);
+
+    await listAllClients();
+
+    console.log(LineCharacter);
+    console.log(`Teste deletar cliente com ID ${newClientid}`);
+    if (newClientid) {
+        await deleteExistingClient(newClientid);
+    }
+    console.log(LineCharacter);
+
+    console.log(`Teste deletar cliente com ID 1, com pedidos associados`);
+    await deleteExistingClient(1);
+    console.log(LineCharacter);
 
     await listAllClients();
 

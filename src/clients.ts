@@ -1,7 +1,9 @@
 import { Client } from './types';
-import { PoolClient } from 'pg';
+import { PoolClient
+    , DatabaseError
+} from 'pg';
 import { pool } from './database';
-import { LineCharacter } from './constants';
+import {  } from 'pg';
 
 export async function findClienteById(id: number): Promise<Client | undefined> {
     let connection: PoolClient | undefined;
@@ -116,12 +118,12 @@ export async function updateClient(client: Client): Promise<void> {
         }
 
         let clienteExistente = await findClientByEmail(client.email);
-        
+
         if (clienteExistente && client.id !== clienteExistente.id) {
             throw new Error(`Já existe um cliente com o email: "${client.email}"`);
         }
 
-        clienteExistente = await findClientByCpf(client.cpf); 
+        clienteExistente = await findClientByCpf(client.cpf);
         if (clienteExistente && client.id !== clienteExistente.id) {
             throw new Error(`Já existe um cliente com o cpf: "${client.cpf}"`);
         }
@@ -136,7 +138,7 @@ export async function updateClient(client: Client): Promise<void> {
         }
         if (!result.rows[0]) {
             throw new Error("Erro ao atualizar cliente");
-        }       
+        }
 
     } catch (error) {
         console.error("Erro ao atualizar cliente: ", error);
@@ -144,5 +146,34 @@ export async function updateClient(client: Client): Promise<void> {
     } finally {
         connection?.release();
     }
-    
+}
+
+export async function deleteClient(id: number): Promise<boolean> {
+    let connection: PoolClient | undefined;
+    try {
+        if (!await findClienteById(id)) {
+            throw new Error(`Cliente com ID ${id} não encontrado`);
+        }
+
+        connection = await pool.connect();
+        const result = await connection.query(
+            `DELETE FROM clientes WHERE id_clientes = $1`,
+            [id]
+        );
+        return (result.rowCount ?? 0) > 0; // true se algum registro foi deletado
+
+    } catch (error) {        
+        if (error instanceof DatabaseError) {
+            if (error.code === '23503') {
+                console.error('Erro: Não possível deletar cliente já usado em movimentações.');
+            } else {
+                console.error('Erro interno: ', error.message);
+            }
+        } else {
+            console.error("Erro ao deletar cliente: ", error);
+        }
+        throw error;
+    } finally {
+        connection?.release();
+    }
 }
