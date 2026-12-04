@@ -8,6 +8,7 @@ import {
     updateClient,
     deleteClient
 } from './clients';
+import { ValidationError } from './errors';
 
 async function connectToDatabase() {
     console.log(LineCharacter);
@@ -70,7 +71,7 @@ async function createNewClient(client: Omit<Client, 'id'>): Promise<number | und
         return clientId;
 
     } catch (error) {
-        //console.error('Erro ao cadastrar cliente:', error);
+        console.error('Erro ao cadastrar cliente:', error);
     }
 
 }
@@ -82,19 +83,26 @@ async function updateExistingClient(client: Client) {
         console.log(`Cliente atualizado com sucesso! ID: ${client.id}`);
 
     } catch (error) {
-
+        if (error instanceof ValidationError) {
+            console.log(error.message);
+        } else {
+            console.error('Erro ao atualizar cliente:', error);
+        }
     }
-
 }
 
-async function deleteExistingClient(id: number) {
+async function testDeleteClient(id: number) {
     try {
         const deleted = await deleteClient(id);
         if (deleted) {
             console.log(`Cliente com ID ${id} deletado com sucesso!`);
         }
     } catch (error) {
-
+        if (error instanceof ValidationError) {
+            console.log(error.message);
+        } else {
+            console.error('Erro ao deletar cliente:', error);
+        }
     }
 }
 
@@ -155,12 +163,16 @@ async function main() {
     console.log(LineCharacter);
     console.log(`Teste deletar cliente com ID ${newClientid}`);
     if (newClientid) {
-        await deleteExistingClient(newClientid);
+        await testDeleteClient(newClientid);
     }
     console.log(LineCharacter);
 
     console.log(`Teste deletar cliente com ID 1, com pedidos associados`);
-    await deleteExistingClient(1);
+    await testDeleteClient(1);
+    console.log(LineCharacter);
+
+    console.log(`Teste deletar cliente inexistente com ID 999999`);
+    await testDeleteClient(999999);
     console.log(LineCharacter);
 
     await listAllClients();
