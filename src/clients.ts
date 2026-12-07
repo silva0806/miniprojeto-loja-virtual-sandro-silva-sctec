@@ -1,10 +1,7 @@
 import { Client } from './types';
-import {
-    PoolClient
-    , DatabaseError
-} from 'pg';
+import { PoolClient } from 'pg';
 import { pool } from './database';
-import { getMessageByCodeDataBaseError, ValidationError } from './errors';
+import { translateError, ValidationError } from './errors';
 
 export async function findClienteById(id: number): Promise<Client | undefined> {
     let connection: PoolClient | undefined;
@@ -14,9 +11,7 @@ export async function findClienteById(id: number): Promise<Client | undefined> {
             `SELECT id_clientes::integer AS id, nome, email, cpf FROM clientes WHERE id_clientes = $1`,
             [id]
         );
-        return result.rows[0]; // undefined se não encontrar
-    } catch (error) {
-        throw new ValidationError("Erro ao consultar cliente", "ID");
+        return result.rows[0]; // undefined se não encontrar    
     } finally {
         connection?.release();
     }
@@ -31,8 +26,6 @@ export async function findClientByEmail(email: string): Promise<Client | undefin
             [email]
         );
         return result.rows[0]; // undefined se não encontrar
-    } catch (error) {
-        throw new ValidationError("Erro ao consultar cliente", "email");
     } finally {
         connection?.release();
     }
@@ -47,8 +40,6 @@ export async function findClientByCpf(cpf: string): Promise<Client | undefined> 
             [cpf]
         );
         return result.rows[0]; // undefined se não encontrar
-    } catch (error) {
-        throw new ValidationError("Erro ao consultar cliente", "cpf");
     } finally {
         connection?.release();
     }
@@ -62,8 +53,6 @@ export async function listClients(): Promise<Client[]> {
             `select id_clientes::integer as id, nome, email, cpf from clientes order by nome`
         );
         return result.rows;
-    } catch (error) {
-        throw new ValidationError("Erro ao listar clientes", "listagem");
     } finally {
         connection?.release();
     }
@@ -102,11 +91,7 @@ export async function createClient(client: Omit<Client, 'id'>): Promise<number> 
         }
         return result.rows[0].id;
     } catch (error) {
-        if (error instanceof DatabaseError) {           
-            throw new ValidationError(getMessageByCodeDataBaseError(error));
-        } else {
-            throw new ValidationError('Erro ao cadastrar cliente');
-        }
+        throw translateError(error);        
     } finally {
         connection?.release();
     }
@@ -144,11 +129,7 @@ export async function updateClient(client: Client): Promise<void> {
         }
 
     } catch (error) {
-        if (error instanceof DatabaseError) {           
-            throw new ValidationError(getMessageByCodeDataBaseError(error));
-        } else {
-            throw new ValidationError('Erro ao atualizar cliente');        
-        }
+        throw translateError(error);
     } finally {
         connection?.release();
     }
@@ -171,11 +152,7 @@ export async function deleteClient(id: number): Promise<boolean> {
         return (result.rowCount ?? 0) > 0; // true se algum registro foi deletado
 
     } catch (error) {
-        if (error instanceof DatabaseError) {           
-            throw new ValidationError(getMessageByCodeDataBaseError(error));
-        } else {
-            throw new ValidationError('Erro ao deletar cliente');
-        }
+        throw translateError(error);
     } finally {
         connection?.release();
     }

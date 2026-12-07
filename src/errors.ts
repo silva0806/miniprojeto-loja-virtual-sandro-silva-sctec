@@ -1,8 +1,28 @@
+import { DatabaseError } from 'pg';
 export class ValidationError extends Error {
   constructor(message: string, public field?: string) {
     super(message);
     this.name = 'ValidationError';    
   }
+}
+
+export function translateError(error: unknown): Error {
+  if (error instanceof DatabaseError && error.code) {
+    if (error.code.startsWith('22') || error.code.startsWith('23')) {
+      const message = getMessageByCodeDataBaseError(error);
+      return new ValidationError(message, error.code);
+    } else {      
+      return error;
+    }
+  }  
+  return error instanceof Error ? error : new Error('Erro desconhecido');
+}
+
+export function returnErrorMessage(error: unknown, defaultMessage: string): string {
+  if (error instanceof ValidationError) {
+    return error.message;
+  }
+  return defaultMessage;
 }
 
 export function getMessageByCodeDataBaseError(error: unknown): string {
