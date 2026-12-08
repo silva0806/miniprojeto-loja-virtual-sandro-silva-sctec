@@ -10,6 +10,15 @@ import {
 } from './clients';
 import { ValidationError } from './errors';
 
+
+function showError(error: unknown, context: string): void {
+    if (error instanceof ValidationError) {
+        console.log(error.message);
+    } else {
+        console.error(`${context}:`, error);
+    }
+}
+
 async function connectToDatabase() {
     console.log(LineCharacter);
     // testando conexão com o banco de dados
@@ -18,7 +27,7 @@ async function connectToDatabase() {
         console.log('Conexão com o banco de dados estabelecida com sucesso!');
         connection.release();
     } catch (error) {
-        console.error('Erro ao conectar ao banco de dados:', error);
+        showError(error, 'Erro ao conectar ao banco de dados');
     }
     console.log(LineCharacter);
 }
@@ -35,8 +44,8 @@ async function findClient() {
         console.log('Localizando cliente com ID 1...');
         console.log(logCliente);
         console.log(LineCharacter);
-    } catch (error) {
-        console.error('Erro ao localizar cliente:', error);
+    } catch (error) {        
+        showError(error, 'Erro ao localizar cliente');
     }
 }
 
@@ -58,8 +67,8 @@ async function listAllClients() {
 
         console.log(clientsList);
 
-    } catch (error) {
-        console.error('Erro ao listar cliente:', error);
+    } catch (error) {        
+        showError(error, 'Erro ao listar cliente');
     }
 }
 
@@ -71,9 +80,8 @@ async function createNewClient(client: Omit<Client, 'id'>): Promise<number | und
         return clientId;
 
     } catch (error) {
-        console.error('Erro ao cadastrar cliente:', error);
+        showError(error, 'Erro ao cadastrar cliente');
     }
-
 }
 
 async function updateExistingClient(client: Client) {
@@ -83,11 +91,7 @@ async function updateExistingClient(client: Client) {
         console.log(`Cliente atualizado com sucesso! ID: ${client.id}`);
 
     } catch (error) {
-        if (error instanceof ValidationError) {
-            console.log(error.message);
-        } else {
-            console.error('Erro ao atualizar cliente:', error);
-        }
+        showError(error, 'Erro ao atualizar cliente');
     }
 }
 
@@ -98,11 +102,7 @@ async function testDeleteClient(id: number) {
             console.log(`Cliente com ID ${id} deletado com sucesso!`);
         }
     } catch (error) {
-        if (error instanceof ValidationError) {
-            console.log(error.message);
-        } else {
-            console.error('Erro ao deletar cliente:', error);
-        }
+        showError(error, 'Erro ao deletar cliente');
     }
 }
 

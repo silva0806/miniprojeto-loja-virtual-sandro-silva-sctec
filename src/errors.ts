@@ -10,19 +10,12 @@ export function translateError(error: unknown): Error {
   if (error instanceof DatabaseError && error.code) {
     if (error.code.startsWith('22') || error.code.startsWith('23')) {
       const message = getMessageByCodeDataBaseError(error);
-      return new ValidationError(message, error.code);
+      return new ValidationError(message);
     } else {      
       return error;
     }
   }  
   return error instanceof Error ? error : new Error('Erro desconhecido');
-}
-
-export function returnErrorMessage(error: unknown, defaultMessage: string): string {
-  if (error instanceof ValidationError) {
-    return error.message;
-  }
-  return defaultMessage;
 }
 
 export function getMessageByCodeDataBaseError(error: unknown): string {
