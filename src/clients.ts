@@ -83,9 +83,6 @@ export async function createClient(client: Omit<Client, 'id'>): Promise<number> 
             `INSERT INTO clientes (nome, email, cpf) VALUES ($1, $2, $3) RETURNING id_clientes::integer as id`,
             [client.nome, client.email, client.cpf]
         );
-        if (result.rows.length === 0) {
-            throw new ValidationError('Erro ao cadastrar cliente');
-        }
         if (!result.rows[0]) {
             throw new ValidationError('Erro ao cadastrar cliente');
         }
@@ -121,11 +118,8 @@ export async function updateClient(client: Client): Promise<void> {
             `update clientes set nome = $1, email = $2, cpf = $3 where id_clientes = $4 RETURNING id_clientes::integer as id`,
             [client.nome, client.email, client.cpf, client.id]
         );
-        if (result.rows.length === 0) {
-            throw new ValidationError("Erro ao atualizar cliente", client.nome);
-        }
         if (!result.rows[0]) {
-            throw new ValidationError("Erro ao atualizar cliente", client.nome);
+            throw new ValidationError("Erro ao atualizar cliente");
         }
 
     } catch (error) {
