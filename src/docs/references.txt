@@ -3,3 +3,4 @@ https://stackoverflow.com/questions/10003683/how-can-i-extract-a-number-from-a-s
 https://developer.mozilla.org/pt-BR/docs/Web/JavaScript/Reference/Global_Objects/String/slice
 https://pt.stackoverflow.com/questions/278167/mascara-para-cpf-ou-cnpj-sem-usar-plugins
 https://www.google.com/search?q=typescript+pg+erro+de+violacao+de+fk+databaseerror+lista+de+error.code&sca_esv=06ee3cd583e87b35&biw=1528&bih=740&sxsrf=AKL5yDij4RvGUD0f-lo954T7xVs9h6mdAA%3A1796254228952&ei=FKoQa9fQOcX75OUPoOGfsQk&uact=5&oq=typescript+pg+erro+de+violacao+de+fk+databaseerror+lista+de+error.code&gs_lp=Egxnd3Mtd2l6LXNlcnAiRnR5cGVzY3JpcHQgcGcgZXJybyBkZSB2aW9sYWNhbyBkZSBmayBkYXRhYmFzZWVycm9yIGxpc3RhIGRlIGVycm9yLmNvZGVI7yNQ-QdYpB9wAXgAkAEAmAHmAqAB7wyqAQcwLjYuMi4xuAEDyAEA-AEBmAICoALGAsICBxAjGLACGCeYAwCIBgGSBwMwLjKgB8IZsgcDMC4yuAfGAsIHAzItMsgHBoAIAQ&sclient=gws-wiz-serp
+https://www.w3schools.com/typescript/typescript_error_handling.php
