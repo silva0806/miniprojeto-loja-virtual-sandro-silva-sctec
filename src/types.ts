@@ -4,3 +4,10 @@ export type Client = {
     email: string;
     cpf: string;
 };
+
+export interface ProductData {
+    id: number;
+    descricao: string;
+    preco: number;
+    estoque: number;
+}
