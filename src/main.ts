@@ -1,6 +1,7 @@
 import { LineCharacter } from './constants';
 import { Client } from './types';
 import { pool } from './database';
+import { ValidationError } from './errors';
 import {
     findClienteById,
     listClients,
@@ -8,8 +9,10 @@ import {
     updateClient,
     deleteClient
 } from './clients';
-import { ValidationError } from './errors';
-
+import { 
+    findProductById, 
+    listProducts
+} from './products';
 
 function showError(error: unknown, context: string): void {
     if (error instanceof ValidationError) {
@@ -56,11 +59,11 @@ async function listAllClients() {
         let clientsList = LineCharacter + '\n';
         clientsList += 'Listagem de Clientes' + '\n';
         clientsList += LineCharacter + '\n';
-        clientsList += 'ID | Nome             | CPF           | email' + '\n';
+        clientsList += 'ID     | Nome                                               | CPF         | email' + '\n';
         clientsList += LineCharacter + '\n';
         for (const cliente of list) {
             clientsList +=
-                `${cliente.id} | ${cliente.nome.padEnd(16)} | ${cliente.cpf} | ${cliente.email}`
+                `${cliente.id.toString().padStart(6)} | ${cliente.nome.padEnd(50)} | ${cliente.cpf} | ${cliente.email.padEnd(50)}`
                 + '\n';
         }
         clientsList += LineCharacter;
@@ -106,13 +109,58 @@ async function testDeleteClient(id: number) {
     }
 }
 
+
+async function listAllProducts() {
+    try {
+        
+        const list = await listProducts();
+
+        let productsList = LineCharacter + '\n';
+        productsList += 'Listagem de Produtos' + '\n';
+        productsList += LineCharacter + '\n';
+        productsList += 'ID     | Descrição                                          | Preço      | estoque  ' + '\n';
+        productsList += LineCharacter + '\n';
+        for (const produto of list) {
+            productsList +=
+                `${produto.id.toString().padStart(6)} | ${produto.descricao.padEnd(50)} | ${produto.preco.toFixed(2).padStart(10)} | ${produto.estoque.toFixed(4).padStart(8)}`
+                + '\n';
+        }
+        productsList += LineCharacter;
+
+        console.log(productsList);
+
+    } catch (error) {        
+        showError(error, 'Erro ao listar produto');
+    }
+}
+
+async function findProduct(id: number) {
+    try {
+        //consultando um produto pelo ID
+        let logProduto = 'Produto não encontrado';
+        const produto = await findProductById(id);
+        if (produto) {            
+            logProduto = `Produto encontrado: ID: ${produto.id}, Descrição: ${produto.descricao}, Preço: ${produto.preco.toFixed(2)}, Estoque: ${produto.estoque.toFixed(4)}`;
+        }
+        console.log(LineCharacter);
+        console.log('Localizando produto com ID 1...');
+        console.log(logProduto);
+        console.log(LineCharacter);
+    } catch (error) {        
+        showError(error, 'Erro ao localizar produto');
+    }
+}
+
 async function main() {
 
     await connectToDatabase();
 
-    await findClient();
+    console.log(LineCharacter);
+    console.log('Requisitos de clientes...');
+    console.log(LineCharacter);
 
-    // criando um novo cliente
+    await findClient();
+    
     let dateTimeNow = Date.now().toString();
     let cpf = dateTimeNow.slice(-11);
     let nome = 'Cliente ' + cpf;
@@ -177,6 +225,17 @@ async function main() {
 
     await listAllClients();
 
+    console.log(LineCharacter);
+    console.log('Requisitos de produtos...');
+    console.log(LineCharacter);
+
+    await findProduct(1);
+
+    await findProduct(999999);
+    
+    await listAllProducts();
+
+    
 }
 
 main().catch(console.error);
