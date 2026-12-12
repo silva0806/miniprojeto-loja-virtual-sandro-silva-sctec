@@ -144,7 +144,7 @@ async function findProduct(id: number) {
             logProduto = `Produto encontrado: ID: ${produto.id}, Descrição: ${produto.descricao}, Preço: ${produto.preco.toFixed(2)}, Estoque: ${produto.estoque.toFixed(4)}`;
         }
         console.log(LineCharacter);
-        console.log('Localizando produto com ID 1...');
+        console.log('Localizando produto com ID ' + id + '...');
         console.log(logProduto);
         console.log(LineCharacter);
     } catch (error) {        
@@ -312,6 +312,18 @@ async function main() {
     };
     await createNewProduct(newProductWidthLongDescription);
     console.log(LineCharacter);    
+
+    console.log(LineCharacter);
+    console.log('Criando novo produto - espaços no início e fim da descrição...');
+    const newProductSpace = {
+        descricao: ' Produto Teste com espaço no início e fim da descrição ' + Date.now().toString() + ' ',
+        preco: 90
+    };
+    const idProductWithSpace = await createNewProduct(newProductSpace);
+    if (idProductWithSpace) {
+        await findProduct(idProductWithSpace);
+    }
+    console.log(LineCharacter);
 
     console.log(LineCharacter);
     console.log('Criando novo produto - preço zerado...');

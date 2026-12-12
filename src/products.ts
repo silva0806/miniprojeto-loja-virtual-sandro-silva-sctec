@@ -11,13 +11,13 @@ type ProductRow = {
 };
 
 export class Product implements ProductData {
-    
+
     constructor(
         public readonly id: number,
-        public  descricao: string,
-        public  preco: number,
+        public descricao: string,
+        public preco: number,
         private _estoque: number
-    ) {}
+    ) { }
     get estoque(): number {
         return this._estoque;
     }
@@ -35,12 +35,12 @@ export async function findProductById(id: number): Promise<Product | undefined> 
             `SELECT id_produtos::integer AS id, descricao, preco, estoque FROM produtos WHERE id_produtos = $1`,
             [id]
         );
-        
+
         return result.rows[0] ? toProduct(result.rows[0]) : undefined;
 
     } finally {
         connection?.release();
-    }    
+    }
 }
 
 export async function listProducts(): Promise<Product[]> {
@@ -50,7 +50,7 @@ export async function listProducts(): Promise<Product[]> {
         const result = await connection.query<ProductRow>(
             `SELECT id_produtos::integer AS id, descricao, preco, estoque FROM produtos order by descricao`
         );
-        
+
         const products = result.rows.map(toProduct);
 
         return products;
@@ -60,10 +60,7 @@ export async function listProducts(): Promise<Product[]> {
     }
 }
 
-export async function createProduct(product: Omit<ProductData, 'id' | 'estoque'>): Promise<number> {
-    let connection: PoolClient | undefined;
-
-    const descricao = product.descricao.trim();
+function validateDescription(descricao: string): void {
     if (descricao === '') {
         throw new ValidationError(`Informe a descrição do produto`, "descricao");
     }
@@ -71,23 +68,32 @@ export async function createProduct(product: Omit<ProductData, 'id' | 'estoque'>
     if (descricao.length > 120) {
         throw new ValidationError(`A descrição do produto deve ter no máximo 120 caracteres: "${descricao}"`, "descricao");
     }
+}
 
-    // Para impedir entrada de preço negativo e infinito/NaN
-    if (product.preco <= 0 || !Number.isFinite(product.preco)) {
-       
-        if (!Number.isFinite(product.preco)) {
-            throw new ValidationError(`O preço do produto deve ser um valor válido: "${descricao}"`, "preco");
-        }
+function validatePrice(preco: number, descricao: string): void {
+    // Para impedir entrada de preço negativo, infinito/NaN e com mais de 2 casas decimais
 
-        if (product.preco <= 0) {
-            throw new ValidationError(`O preço do produto deve ser maior que zero: "${descricao}"`, "preco");
-        }
+    if (!Number.isFinite(preco)) {
+        throw new ValidationError(`O preço do produto deve ser um valor válido: "${descricao}"`, "preco");
     }
 
-    if (Number(product.preco.toFixed(2)) !== product.preco) {
-        throw new ValidationError(`O preço do produto deve ter no máximo 2 casas decimais: "${product.descricao}"`, "preco");
+    if (preco <= 0) {
+        throw new ValidationError(`O preço do produto deve ser maior que zero: "${descricao}"`, "preco");
     }
-    
+
+    if (Number(preco.toFixed(2)) !== preco) {
+        throw new ValidationError(`O preço do produto deve ter no máximo 2 casas decimais: "${descricao}"`, "preco");
+    }
+}
+
+export async function createProduct(product: Omit<ProductData, 'id' | 'estoque'>): Promise<number> {
+    let connection: PoolClient | undefined;
+
+    const descricao = product.descricao.trim();
+
+    validateDescription(descricao);
+    validatePrice(product.preco, descricao);
+
     try {
         connection = await pool.connect();
         const result = await connection.query<{ id: number }>(
