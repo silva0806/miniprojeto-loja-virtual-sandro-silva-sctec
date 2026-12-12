@@ -79,7 +79,7 @@ export async function createClient(client: Omit<Client, 'id'>): Promise<number> 
 
     try {
         connection = await pool.connect();
-        const result = await connection.query<Client>(
+        const result = await connection.query<{ id: number }>(
             `INSERT INTO clientes (nome, email, cpf) VALUES ($1, $2, $3) RETURNING id_clientes::integer as id`,
             [client.nome, client.email, client.cpf]
         );
