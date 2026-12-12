@@ -59,3 +59,51 @@ export async function listProducts(): Promise<Product[]> {
         connection?.release();
     }
 }
+
+export async function createProduct(product: Omit<ProductData, 'id' | 'estoque'>): Promise<number> {
+    let connection: PoolClient | undefined;
+
+    const descricao = product.descricao.trim();
+    if (descricao === '') {
+        throw new ValidationError(`Informe a descrição do produto`, "descricao");
+    }
+
+    if (descricao.length > 120) {
+        throw new ValidationError(`A descrição do produto deve ter no máximo 120 caracteres: "${descricao}"`, "descricao");
+    }
+
+    // Para impedir entrada de preço negativo e infinito/NaN
+    if (product.preco <= 0 || !Number.isFinite(product.preco)) {
+       
+        if (!Number.isFinite(product.preco)) {
+            throw new ValidationError(`O preço do produto deve ser um valor válido: "${descricao}"`, "preco");
+        }
+
+        if (product.preco <= 0) {
+            throw new ValidationError(`O preço do produto deve ser maior que zero: "${descricao}"`, "preco");
+        }
+    }
+
+    if (Number(product.preco.toFixed(2)) !== product.preco) {
+        throw new ValidationError(`O preço do produto deve ter no máximo 2 casas decimais: "${product.descricao}"`, "preco");
+    }
+    
+    try {
+        connection = await pool.connect();
+        const result = await connection.query<{ id: number }>(
+            `INSERT INTO produtos (descricao, preco) VALUES ($1, $2) RETURNING id_produtos::integer as id`,
+            [descricao, product.preco]
+        );
+
+        if (!result.rows[0]) {
+            throw new ValidationError('Erro ao cadastrar produto');
+        }
+
+        return result.rows[0].id;
+
+    } catch (error) {
+        throw translateError(error);
+    } finally {
+        connection?.release();
+    }
+}

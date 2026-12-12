@@ -1,5 +1,5 @@
 import { LineCharacter } from './constants';
-import { Client } from './types';
+import { Client, ProductData } from './types';
 import { pool } from './database';
 import { ValidationError } from './errors';
 import {
@@ -10,6 +10,7 @@ import {
     deleteClient
 } from './clients';
 import { 
+    createProduct,
     findProductById, 
     listProducts
 } from './products';
@@ -151,6 +152,19 @@ async function findProduct(id: number) {
     }
 }
 
+async function createNewProduct(product: Omit<ProductData, 'id' | 'estoque'>): Promise<number | undefined> {
+    try {
+        const productId = await createProduct(product);
+
+        console.log(`Produto cadastrado com sucesso! ID: ${productId}`);
+        return productId;
+
+    } catch (error) {
+        showError(error, 'Erro ao cadastrar produto');
+    }
+}
+
+
 async function main() {
 
     await connectToDatabase();
@@ -232,9 +246,94 @@ async function main() {
     await findProduct(1);
 
     await findProduct(999999);
-    
+
     await listAllProducts();
 
+    let newProduct;
+
+    console.log(LineCharacter);
+    console.log('Criando novo produto...');    
+    newProduct = {
+        descricao: 'Produto Teste ' + Date.now().toString(),
+        preco: 10.99
+    };
+    await createNewProduct(newProduct);
+    console.log(LineCharacter);
+
+    console.log(LineCharacter);
+    console.log('Criando novo produto...');    
+    newProduct = {
+        descricao: 'Produto Teste 2 ' + Date.now().toString(),
+        preco: 10.50
+    };
+    await createNewProduct(newProduct);
+    console.log(LineCharacter);
+
+    console.log(LineCharacter);
+    console.log('Criando novo produto...');    
+    newProduct = {
+        descricao: 'Produto Teste 3 ' + Date.now().toString(),
+        preco: 10
+    };
+    await createNewProduct(newProduct);
+    console.log(LineCharacter);
+
+
+    console.log(LineCharacter);
+    console.log('Criando novo produto - sem descrição...');
+    const newProductWithoutDescription = {
+        descricao: '   ',
+        preco: 99.99
+    };
+    await createNewProduct(newProductWithoutDescription);
+    console.log(LineCharacter);
+
+    console.log(LineCharacter);
+    console.log('Criando novo produto - duplicado...');
+    const newProductDuplicate = {
+        descricao: 'Bota coturno FEMININA',
+        preco: 99.99
+    };
+    await createNewProduct(newProductDuplicate);
+    console.log(LineCharacter);
+
+    console.log(LineCharacter);
+    console.log('Criando novo produto - descrição muito longa...');
+    const newProductWidthLongDescription = {
+        descricao: 'Bota coturno FEMININA0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789',
+        preco: 99.99
+    };
+    await createNewProduct(newProductWidthLongDescription);
+    console.log(LineCharacter);    
+
+    console.log(LineCharacter);
+    console.log('Criando novo produto - preço zerado...');
+    const newProductZeroPrice = {
+        descricao: 'Produto Teste ' + Date.now().toString(),
+        preco: 0
+    };
+    await createNewProduct(newProductZeroPrice);
+    console.log(LineCharacter);
+        
+    console.log(LineCharacter);
+    console.log('Criando novo produto - preço negativo...');
+    const newProductNegativePrice = {
+        descricao: 'Produto Teste ' + Date.now().toString(),
+        preco: -10
+    };
+    await createNewProduct(newProductNegativePrice);
+    console.log(LineCharacter);
+        
+    console.log(LineCharacter);
+    console.log('Criando novo produto - preço com mais de 2 casas decimais...');
+    const newProductdecimalsPrice = {
+        descricao: 'Produto Teste ' + Date.now().toString(),
+        preco: 10.999
+    };
+    await createNewProduct(newProductdecimalsPrice);
+    console.log(LineCharacter);
+
+    await listAllProducts();
     
 }
 
