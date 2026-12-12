@@ -249,33 +249,31 @@ async function main() {
 
     await listAllProducts();
 
-    let newProduct;
-
     console.log(LineCharacter);
     console.log('Criando novo produto...');    
-    newProduct = {
-        descricao: 'Produto Teste ' + Date.now().toString(),
+    const newProduct = {
+        descricao: 'Produto Teste 1 ' + Date.now().toString(),
         preco: 10.99
     };
     await createNewProduct(newProduct);
     console.log(LineCharacter);
 
     console.log(LineCharacter);
-    console.log('Criando novo produto...');    
-    newProduct = {
+    console.log('Criando novo produto - preco 10,50 ...');    
+    const newProductWithOneDecimal = {
         descricao: 'Produto Teste 2 ' + Date.now().toString(),
-        preco: 10.50
+        preco: 10.5
     };
-    await createNewProduct(newProduct);
+    await createNewProduct(newProductWithOneDecimal);
     console.log(LineCharacter);
 
     console.log(LineCharacter);
-    console.log('Criando novo produto...');    
-    newProduct = {
+    console.log('Criando novo produto - preço 10,00 ...');    
+    const newProductIntegerPrice = {
         descricao: 'Produto Teste 3 ' + Date.now().toString(),
         preco: 10
     };
-    await createNewProduct(newProduct);
+    await createNewProduct(newProductIntegerPrice);
     console.log(LineCharacter);
 
 
@@ -298,6 +296,15 @@ async function main() {
     console.log(LineCharacter);
 
     console.log(LineCharacter);
+    console.log('Criando novo produto - descrição 100% duplicada...');
+    const newProductExactDuplicate = {
+        descricao: 'Bota coturno feminina',
+        preco: 89.99
+    };
+    await createNewProduct(newProductExactDuplicate);
+    console.log(LineCharacter);
+
+    console.log(LineCharacter);
     console.log('Criando novo produto - descrição muito longa...');
     const newProductWidthLongDescription = {
         descricao: 'Bota coturno FEMININA0123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789012345678901234567890123456789',
@@ -309,7 +316,7 @@ async function main() {
     console.log(LineCharacter);
     console.log('Criando novo produto - preço zerado...');
     const newProductZeroPrice = {
-        descricao: 'Produto Teste ' + Date.now().toString(),
+        descricao: 'Produto Teste preço zerado ' + Date.now().toString(),
         preco: 0
     };
     await createNewProduct(newProductZeroPrice);
@@ -318,7 +325,7 @@ async function main() {
     console.log(LineCharacter);
     console.log('Criando novo produto - preço negativo...');
     const newProductNegativePrice = {
-        descricao: 'Produto Teste ' + Date.now().toString(),
+        descricao: 'Produto Teste Negativo ' + Date.now().toString(),
         preco: -10
     };
     await createNewProduct(newProductNegativePrice);
@@ -326,11 +333,29 @@ async function main() {
         
     console.log(LineCharacter);
     console.log('Criando novo produto - preço com mais de 2 casas decimais...');
-    const newProductdecimalsPrice = {
-        descricao: 'Produto Teste ' + Date.now().toString(),
+    const newProductDecimalsPrice = {
+        descricao: 'Produto Teste 2 casas decimais ' + Date.now().toString(),
         preco: 10.999
     };
-    await createNewProduct(newProductdecimalsPrice);
+    await createNewProduct(newProductDecimalsPrice);
+    console.log(LineCharacter);
+
+    console.log(LineCharacter);
+    console.log('Criando novo produto - preço NaN...');
+    const newProductNaNPrice = {
+        descricao: 'Produto Teste NaN ' + Date.now().toString(),
+        preco: NaN
+    };
+    await createNewProduct(newProductNaNPrice);
+    console.log(LineCharacter);
+
+    console.log(LineCharacter);
+    console.log('Criando novo produto - preço Infinity...');
+    const newProductInfinityPrice = {
+        descricao: 'Produto Teste Infinity ' + Date.now().toString(),
+        preco: 1 / 0
+    };
+    await createNewProduct(newProductInfinityPrice);
     console.log(LineCharacter);
 
     await listAllProducts();
