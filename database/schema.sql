@@ -272,13 +272,6 @@ ALTER TABLE ONLY public.produtos
 
 
 --
--- Name: produtos produtos_descricao_uk; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.produtos
-    ADD CONSTRAINT produtos_descricao_uk UNIQUE (descricao);
-
---
 -- Name: pagamentos pagamentos_pk; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
@@ -335,6 +328,14 @@ CREATE INDEX pedidos_itens_id_pedidos_idx ON public.pedidos_itens USING btree (i
 --
 
 CREATE INDEX pedidos_itens_id_produtos_idx ON public.pedidos_itens USING btree (id_produtos);
+
+
+--
+-- Name: produtos_descricao_lower_uk; Type: INDEX; Schema: public; Owner: -
+-- Descrição única sem diferenciar maiúsculas de minúsculas
+--
+
+CREATE UNIQUE INDEX produtos_descricao_lower_uk ON public.produtos USING btree (lower(descricao));
 
 
 --
