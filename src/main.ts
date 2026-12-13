@@ -9,9 +9,12 @@ import {
     updateClient,
     deleteClient
 } from './clients';
-import { 
+import {
     createProduct,
-    findProductById, 
+    updateProduct,
+    deleteProduct,
+    findProductById,
+    findProductByDescription,
     listProducts
 } from './products';
 
@@ -48,7 +51,7 @@ async function findClient() {
         console.log('Localizando cliente com ID 1...');
         console.log(logCliente);
         console.log(LineCharacter);
-    } catch (error) {        
+    } catch (error) {
         showError(error, 'Erro ao localizar cliente');
     }
 }
@@ -71,7 +74,7 @@ async function listAllClients() {
 
         console.log(clientsList);
 
-    } catch (error) {        
+    } catch (error) {
         showError(error, 'Erro ao listar cliente');
     }
 }
@@ -110,10 +113,9 @@ async function testDeleteClient(id: number) {
     }
 }
 
-
 async function listAllProducts() {
     try {
-        
+
         const list = await listProducts();
 
         let productsList = LineCharacter + '\n';
@@ -130,7 +132,7 @@ async function listAllProducts() {
 
         console.log(productsList);
 
-    } catch (error) {        
+    } catch (error) {
         showError(error, 'Erro ao listar produto');
     }
 }
@@ -140,14 +142,14 @@ async function findProduct(id: number) {
         //consultando um produto pelo ID
         let logProduto = 'Produto não encontrado';
         const produto = await findProductById(id);
-        if (produto) {            
+        if (produto) {
             logProduto = `Produto encontrado: ID: ${produto.id}, Descrição: ${produto.descricao}, Preço: ${produto.preco.toFixed(2)}, Estoque: ${produto.estoque.toFixed(4)}`;
         }
         console.log(LineCharacter);
         console.log('Localizando produto com ID ' + id + '...');
         console.log(logProduto);
         console.log(LineCharacter);
-    } catch (error) {        
+    } catch (error) {
         showError(error, 'Erro ao localizar produto');
     }
 }
@@ -164,6 +166,27 @@ async function createNewProduct(product: Omit<ProductData, 'id' | 'estoque'>): P
     }
 }
 
+async function updateExistingProduct(product: Omit<ProductData, 'estoque'>) {
+    try {
+        await updateProduct(product);
+
+        console.log(`Produto atualizado com sucesso! ID: ${product.id}`);
+
+    } catch (error) {
+        showError(error, 'Erro ao atualizar o produto');
+    }
+}
+
+async function testDeleteProduct(id: number) {
+    try {
+        const deleted = await deleteProduct(id);
+        if (deleted) {
+            console.log(`Produto com ID ${id} deletado com sucesso!`);
+        }
+    } catch (error) {
+        showError(error, 'Erro ao deletar produto');
+    }
+}
 
 async function main() {
 
@@ -174,7 +197,7 @@ async function main() {
     console.log(LineCharacter);
 
     await findClient();
-    
+
     let dateTimeNow = Date.now().toString();
     let cpf = dateTimeNow.slice(-11);
     let nome = 'Cliente ' + cpf;
@@ -202,7 +225,7 @@ async function main() {
 
     await listAllClients();
 
-    // criando um novo cliente
+    // atualiza cliente
     const clientOk = {
         id: 1,
         nome: 'Marcelo Vieira ' + Date.now().toString(),
@@ -250,32 +273,32 @@ async function main() {
     await listAllProducts();
 
     console.log(LineCharacter);
-    console.log('Criando novo produto...');    
+    console.log('Criando novo produto...');
     const newProduct = {
         descricao: 'Produto Teste 1 ' + Date.now().toString(),
         preco: 10.99
     };
-    await createNewProduct(newProduct);
+    const idNewProduct = await createNewProduct(newProduct);
+
     console.log(LineCharacter);
 
     console.log(LineCharacter);
-    console.log('Criando novo produto - preco 10,50 ...');    
+    console.log('Criando novo produto - preco 10,50 ...');
     const newProductWithOneDecimal = {
         descricao: 'Produto Teste 2 ' + Date.now().toString(),
         preco: 10.5
     };
-    await createNewProduct(newProductWithOneDecimal);
+    const idNewProductWithOneDecimal = await createNewProduct(newProductWithOneDecimal);
     console.log(LineCharacter);
 
     console.log(LineCharacter);
-    console.log('Criando novo produto - preço 10,00 ...');    
+    console.log('Criando novo produto - preço 10,00 ...');
     const newProductIntegerPrice = {
         descricao: 'Produto Teste 3 ' + Date.now().toString(),
         preco: 10
     };
-    await createNewProduct(newProductIntegerPrice);
+    const idNewProductIntegerPrice = await createNewProduct(newProductIntegerPrice);
     console.log(LineCharacter);
-
 
     console.log(LineCharacter);
     console.log('Criando novo produto - sem descrição...');
@@ -311,7 +334,7 @@ async function main() {
         preco: 99.99
     };
     await createNewProduct(newProductWidthLongDescription);
-    console.log(LineCharacter);    
+    console.log(LineCharacter);
 
     console.log(LineCharacter);
     console.log('Criando novo produto - espaços no início e fim da descrição...');
@@ -333,7 +356,7 @@ async function main() {
     };
     await createNewProduct(newProductZeroPrice);
     console.log(LineCharacter);
-        
+
     console.log(LineCharacter);
     console.log('Criando novo produto - preço negativo...');
     const newProductNegativePrice = {
@@ -342,7 +365,7 @@ async function main() {
     };
     await createNewProduct(newProductNegativePrice);
     console.log(LineCharacter);
-        
+
     console.log(LineCharacter);
     console.log('Criando novo produto - preço com mais de 2 casas decimais...');
     const newProductDecimalsPrice = {
@@ -371,7 +394,115 @@ async function main() {
     console.log(LineCharacter);
 
     await listAllProducts();
-    
+
+    if (idNewProduct) {
+        console.log('Atualizando preço 135.80 para o produto ' + idNewProduct + '...');
+        console.log(JSON.stringify(await findProductById(idNewProduct)));
+        const updProductPrice = {
+            id: idNewProduct,
+            descricao: newProduct.descricao,
+            preco: 135.80
+        };
+        await updateExistingProduct(updProductPrice);
+        console.log(JSON.stringify(await findProductById(idNewProduct)));
+        console.log(LineCharacter);
+
+        console.log('Atualizando descricao vazia para o produto ' + idNewProduct + '...');
+        console.log(JSON.stringify(await findProductById(idNewProduct)));
+        const updProductEmptyDescription = {
+            id: idNewProduct,
+            descricao: '  ',
+            preco: 1.80
+        };
+        await updateExistingProduct(updProductEmptyDescription);
+        console.log(JSON.stringify(await findProductById(idNewProduct)));
+        console.log(LineCharacter);
+
+        console.log('Atualizando preço zerado para o produto ' + idNewProduct + '...');
+        console.log(JSON.stringify(await findProductById(idNewProduct)));
+        const updProductPriceZero = {
+            id: idNewProduct,
+            descricao: newProduct.descricao,
+            preco: 0
+        };
+        await updateExistingProduct(updProductPriceZero);
+        console.log(JSON.stringify(await findProductById(idNewProduct)));
+        console.log(LineCharacter);
+
+
+        // atualiza dados de um produto
+        const productOk = {
+            id: idNewProduct,
+            descricao: 'Produto atualizado ' + Date.now().toString(),
+            preco: 66.34
+        };
+
+        console.log(LineCharacter);
+        console.log('Atualizando produto ' + productOk.id + '...');
+        console.log(JSON.stringify(productOk));
+        await updateExistingProduct(productOk);
+        console.log(LineCharacter);
+    }
+
+    // Atualizar produto com descrição que já existe
+    console.log(LineCharacter);
+
+    if (idNewProduct) {
+        console.log('Atualizando produto ' + idNewProduct + ' com descrição ' + newProductWithOneDecimal.descricao + '...');
+        const updProductDescriptionDuplicate = {
+            id: idNewProduct,
+            descricao: newProductWithOneDecimal.descricao,
+            preco: 89.99
+        };
+        await updateExistingProduct(updProductDescriptionDuplicate);
+        console.log(LineCharacter);
+    }
+
+    console.log(LineCharacter);
+    console.log('Atualizando produto inexistente 999999...');
+    const updProductNotExists = {
+        id: 999999,
+        descricao: 'Produto inexistente',
+        preco: 13.54
+    };
+    await updateExistingProduct(updProductNotExists);
+    console.log(LineCharacter);
+
+    await listAllProducts();
+
+    if (idProductWithSpace) {
+        console.log(LineCharacter);
+        console.log('Teste Excluindo produto id ' + idProductWithSpace + '...');
+        console.log(JSON.stringify(await findProductById(idProductWithSpace)));
+        await testDeleteProduct(idProductWithSpace);
+        if (!await findProductById(idProductWithSpace)) {
+            console.log('Produto ' + idProductWithSpace + ' não encontrado');
+        }
+        console.log(LineCharacter);
+    }
+
+    console.log(LineCharacter);
+    console.log('Teste Excluindo produto com movimento, id ' + 2 + '...');
+    await testDeleteProduct(2);
+    console.log(LineCharacter);
+
+    console.log(LineCharacter);
+    console.log(`Teste deletar produto inexistente com ID 999999`);
+    await testDeleteProduct(999999);
+    console.log(LineCharacter);
+
+    console.log(`Excluindo os produtos criados para teste`);
+    if (idNewProduct) {
+        await testDeleteProduct(idNewProduct);
+    }
+    if (idNewProductWithOneDecimal) {
+        await testDeleteProduct(idNewProductWithOneDecimal);
+    }
+    if (idNewProductIntegerPrice) {
+        await testDeleteProduct(idNewProductIntegerPrice);
+    }    
+
+    await listAllProducts();
 }
 
 main().catch(console.error);

@@ -43,6 +43,22 @@ export async function findProductById(id: number): Promise<Product | undefined> 
     }
 }
 
+export async function findProductByDescription(descricao: string): Promise<Product | undefined> {
+    let connection: PoolClient | undefined;
+    try {
+        connection = await pool.connect();
+        const result = await connection.query<ProductRow>(
+            `SELECT id_produtos::integer AS id, descricao, preco, estoque FROM produtos WHERE lower(descricao) = lower($1)`,
+            [descricao]
+        );
+
+        return result.rows[0] ? toProduct(result.rows[0]) : undefined;
+
+    } finally {
+        connection?.release();
+    }
+}
+
 export async function listProducts(): Promise<Product[]> {
     let connection: PoolClient | undefined;
     try {
@@ -106,6 +122,60 @@ export async function createProduct(product: Omit<ProductData, 'id' | 'estoque'>
         }
 
         return result.rows[0].id;
+
+    } catch (error) {
+        throw translateError(error);
+    } finally {
+        connection?.release();
+    }
+}
+
+export async function updateProduct(product: Omit<ProductData, 'estoque'>): Promise<void> {
+    let connection: PoolClient | undefined;
+
+    if (!await findProductById(product.id)) {
+        throw new ValidationError(`Produto com ID ${product.id} não encontrado`);
+    }
+
+    const descricao = product.descricao.trim();
+
+    validateDescription(descricao);
+    validatePrice(product.preco, descricao);
+
+    try {
+        connection = await pool.connect();
+        const result = await connection.query<{ id: number }>(
+            `update produtos set descricao = $1, preco = $2 where id_produtos = $3 RETURNING id_produtos::integer as id`,
+            [descricao, product.preco, product.id]
+        );
+
+        if (!result.rows[0]) {
+            throw new ValidationError('Erro ao atualizar produto');
+        }
+
+    } catch (error) {
+        throw translateError(error);
+    } finally {
+        connection?.release();
+    }
+}
+
+export async function deleteProduct(id: number): Promise<boolean> {
+    let connection: PoolClient | undefined;
+
+    if (!await findProductById(id)) {
+        throw new ValidationError(`Produto com ID ${id} não encontrado`);
+    }
+
+    try {
+
+        connection = await pool.connect();
+        const result = await connection.query(
+            `DELETE FROM produtos WHERE id_produtos = $1`,
+            [id]
+        );
+    
+        return (result.rowCount ?? 0) > 0; // true se algum registro foi deletado
 
     } catch (error) {
         throw translateError(error);
