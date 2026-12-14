@@ -1,3 +1,5 @@
+export type tpMovement = 'E' | 'S';
+
 export type Client = {
     id: number;
     nome: string;
