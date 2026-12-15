@@ -37,3 +37,11 @@ npm install dotenv
 npm install -D @types/pg
 - pacote debug, instale
 npm install -D tsx
+
+# Modelagem: tabela de pessoas
+Além dos requisitos do documento do trabalho, o projeto inclui o cadastro de compras (entrada de produtos no estoque a partir de fornecedores). Por isso a tabela `clientes` foi substituída pela tabela `pessoas`, que guarda quem se relaciona com a loja, seja como cliente (compra da loja, em `pedidos`) ou como fornecedor (vende para a loja, em `compras`).
+
+- A mesma pessoa pode ser cliente e fornecedor, sem duplicar o cadastro. Por isso não há campo de papel (cliente/fornecedor) nem `tipo_pessoa`: o papel é definido pela tabela que referencia a pessoa.
+- O campo `cpf varchar(11)` passou a ser `documento varchar(14)`, guardado só com os dígitos, sem máscara. Com 11 dígitos é CPF e com 14 é CNPJ, validado no código da aplicação.
+- `pedidos` e `compras` apontam para `pessoas` por chave estrangeira.
+- A mudança foi feita em um PR próprio, antes de pedidos e compras, para que o restante do sistema já nasça usando a nova estrutura.

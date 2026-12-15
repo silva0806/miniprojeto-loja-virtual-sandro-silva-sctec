@@ -1,10 +1,10 @@
 export type tpMovement = 'E' | 'S';
 
-export type Client = {
+export type Person = {
     id: number;
     nome: string;
     email: string;
-    cpf: string;
+    documento: string;
 };
 
 export interface ProductData {
