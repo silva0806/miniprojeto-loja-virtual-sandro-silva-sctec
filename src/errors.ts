@@ -78,3 +78,11 @@ export function getMessageByCodeDataBaseError(error: unknown): string {
       return `Erro interno desconhecido`;
   }
 }
+
+export function showError(error: unknown, context: string): void {
+    if (error instanceof ValidationError) {
+        console.log(error.message);
+    } else {
+        console.error(`${context}:`, error);
+    }
+}
