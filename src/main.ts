@@ -1,6 +1,6 @@
 import { LineCharacter } from './constants';
 import {
-    Client
+    Person
     , ProductData
 } from './types';
 import { PoolClient } from 'pg';
@@ -10,12 +10,12 @@ import {
     , translateError
 } from './errors';
 import {
-    findClienteById,
-    listClients,
-    createClient,
-    updateClient,
-    deleteClient
-} from './clients';
+    findPersonById,
+    listPeople,
+    createPerson,
+    updatePerson,
+    deletePerson
+} from './people';
 import {
     createProduct,
     updateProduct,
@@ -51,77 +51,77 @@ async function connectToDatabase() {
     console.log(LineCharacter);
 }
 
-async function findClient() {
+async function findPerson() {
     try {
-        //consultando um cliente pelo ID
-        let logCliente = 'Cliente não encontrado';
-        const cliente = await findClienteById(1);
-        if (cliente) {
-            logCliente = `Cliente encontrado: ${JSON.stringify(cliente)}`;
+        //consultando um person pelo ID
+        let logPerson = 'person não encontrado';
+        const person = await findPersonById(1);
+        if (person) {
+            logPerson = `Pessoa encontrada: ${JSON.stringify(person)}`;
         }
         console.log(LineCharacter);
-        console.log('Localizando cliente com ID 1...');
-        console.log(logCliente);
+        console.log('Localizando pessoa com ID 1...');
+        console.log(logPerson);
         console.log(LineCharacter);
     } catch (error) {
-        showError(error, 'Erro ao localizar cliente');
+        showError(error, 'Erro ao localizar pessoa');
     }
 }
 
-async function listAllClients() {
+async function listAllPerson() {
     try {
-        //listando clientes        
-        const list = await listClients();
-        let clientsList = LineCharacter + '\n';
-        clientsList += 'Listagem de Clientes' + '\n';
-        clientsList += LineCharacter + '\n';
-        clientsList += 'ID     | Nome                                               | CPF         | email' + '\n';
-        clientsList += LineCharacter + '\n';
-        for (const cliente of list) {
-            clientsList +=
-                `${cliente.id.toString().padStart(6)} | ${cliente.nome.padEnd(50)} | ${cliente.cpf} | ${cliente.email.padEnd(50)}`
+        //listando pessoas        
+        const list = await listPeople();
+        let peopleList = LineCharacter + '\n';
+        peopleList += 'Listagem de pessoas' + '\n';
+        peopleList += LineCharacter + '\n';
+        peopleList += 'ID     | Nome                                               | documento         | email' + '\n';
+        peopleList += LineCharacter + '\n';
+        for (const person of list) {
+            peopleList +=
+                `${person.id.toString().padStart(6)} | ${person.nome.padEnd(50)} | ${person.documento.padEnd(14)} | ${person.email.padEnd(50)}`
                 + '\n';
         }
-        clientsList += LineCharacter;
+        peopleList += LineCharacter;
 
-        console.log(clientsList);
+        console.log(peopleList);
 
     } catch (error) {
-        showError(error, 'Erro ao listar cliente');
+        showError(error, 'Erro ao listar pessoas');
     }
 }
 
-async function createNewClient(client: Omit<Client, 'id'>): Promise<number | undefined> {
+async function createNewPerson(person: Omit<Person, 'id'>): Promise<number | undefined> {
     try {
-        const clientId = await createClient(client);
+        const personId = await createPerson(person);
 
-        console.log(`Cliente cadastrado com sucesso! ID: ${clientId}`);
-        return clientId;
+        console.log(`Pessoa cadastrada com sucesso! ID: ${personId}`);
+        return personId;
 
     } catch (error) {
-        showError(error, 'Erro ao cadastrar cliente');
+        showError(error, 'Erro ao cadastrar pessoa');
     }
 }
 
-async function updateExistingClient(client: Client) {
+async function updateExistingPerson(person: Person) {
     try {
-        await updateClient(client);
+        await updatePerson(person);
 
-        console.log(`Cliente atualizado com sucesso! ID: ${client.id}`);
+        console.log(`Pessoa atualizada com sucesso! ID: ${person.id}`);
 
     } catch (error) {
-        showError(error, 'Erro ao atualizar cliente');
+        showError(error, 'Erro ao atualizar pessoa');
     }
 }
 
-async function testDeleteClient(id: number) {
+async function testdeletePerson(id: number) {
     try {
-        const deleted = await deleteClient(id);
+        const deleted = await deletePerson(id);
         if (deleted) {
-            console.log(`Cliente com ID ${id} deletado com sucesso!`);
+            console.log(`Pessoa com ID ${id} deletada com sucesso!`);
         }
     } catch (error) {
-        showError(error, 'Erro ao deletar cliente');
+        showError(error, 'Erro ao deletar pessoa');
     }
 }
 
@@ -427,7 +427,7 @@ async function testsMovement(idNewProduct: number | undefined): Promise<void> {
             );
         } catch (error) {
             showError(error, 'Erro ao movimentar produto');
-        }        
+        }
 
         try {
             await withTransaction(async (c) => {
@@ -439,7 +439,7 @@ async function testsMovement(idNewProduct: number | undefined): Promise<void> {
                 console.log('Movimentação realizada (será desfeita)!');
 
                 throw new Error('Falha forçada');
-                
+
             }
             );
         } catch (error) {
@@ -474,74 +474,141 @@ async function main() {
     await connectToDatabase();
 
     console.log(LineCharacter);
-    console.log('Requisitos de clientes...');
+    console.log('Requisitos de pessoas...');
     console.log(LineCharacter);
 
-    await findClient();
+    await findPerson();
 
     let dateTimeNow = Date.now().toString();
-    let cpf = dateTimeNow.slice(-11);
-    let nome = 'Cliente ' + cpf;
-    const email = 'Cliente.' + cpf + '@example.com';
+    let documento = dateTimeNow.slice(-11);
+    let nome = 'Pessoa ' + documento;
+    const email = 'pessoa.' + documento + '@example.com';
 
-    const newClient = {
+    const newPerson = {
         nome: nome,
         email: email,
-        cpf: cpf
+        documento: documento
     };
-    const newClientid = await createNewClient(newClient);
+    const newPersonId = await createNewPerson(newPerson);
 
-    // criando um novo cliente
+    // criando um novo person
     dateTimeNow = Date.now().toString();
-    cpf = dateTimeNow.slice(-11);
-    nome = 'Cliente ' + cpf;
-    const emailError = 'Cliente.' + cpf + 'example.com'; // Proposital email errado para testar a validação de email
+    documento = dateTimeNow.slice(-11);
+    nome = 'Pessoa ' + documento;
+    const emailError = 'pessoa.' + documento + 'example.com'; // Proposital email errado para testar a validação de email
 
-    const newClientError = {
+    const newPersonError = {
         nome: nome,
         email: emailError,
-        cpf: cpf
+        documento: documento
     };
-    await createNewClient(newClientError);
+    await createNewPerson(newPersonError);
 
-    await listAllClients();
+    await listAllPerson();
 
-    // atualiza cliente
-    const clientOk = {
-        id: 1,
-        nome: 'Marcelo Vieira ' + Date.now().toString(),
-        email: 'marcelo.vieira@example.com',
-        cpf: '99999999999'
+    // criando um novo person CNPJ    
+    documento = Date.now().toString().padStart(14, '0');
+    nome = 'Pessoa CNPJ ' + documento;
+    let emailPersonCnpj = 'pessoa.' + documento + '@example.com';
+
+    const newPersonCnpj = {
+        nome: nome,
+        email: emailPersonCnpj,
+        documento: documento
     };
-    await updateExistingClient(clientOk);
+    const newPersonCnpjId = await createNewPerson(newPersonCnpj);
 
-    const clientError = {
-        id: 1,
-        nome: 'Marcelo Vieira ' + Date.now().toString(),
-        email: 'thiago.ramos@example.com', // email de outro cliente
-        cpf: '99999999999'
-    };
+    await listAllPerson();
+   
+    let newPersonCnpjInvalid;
+    // criando um novo person CNPJ com documento inválido   
+    for (let i = 0; i < 5; i++) {
+        switch (i) {
+            case 0:
+                documento = '1234567890a';
+                break;
+            case 1:
+                documento = '1234567890';
+                break;
+            case 2:
+                documento = '123456789012';
+                break;
+            case 3:
+                documento = '123.456.789-01';
+                break;
+            case 4:
+                documento = '';
+                break;
+        }
+        
+        nome = 'Pessoa CNPJ ' + documento;
+        emailPersonCnpj = 'pessoa.' + i + '@example.com';
 
-    await updateExistingClient(clientError);
+        newPersonCnpjInvalid = {
+            nome: nome,
+            email: emailPersonCnpj,
+            documento: documento
+        };
+        await createNewPerson(newPersonCnpjInvalid);
+    }
+    await listAllPerson();    
 
-    await listAllClients();
+    // Teste cadastro duplicado
+    newPersonCnpj.email = Date.now().toString().padStart(14, '0') + '@exemple.com';
+    await createNewPerson(newPersonCnpj);
+
+    await listAllPerson();
+
+    // atualiza person    
+    if (newPersonId) {
+        const personOk = {
+            id: newPersonId,
+            nome: newPerson.nome + Date.now().toString(),
+            email: newPerson.email,
+            documento: '99999999999'
+        };
+        await updateExistingPerson(personOk);
+
+        personOk.id = 22;
+        personOk.documento = '123';
+
+        await updateExistingPerson(personOk);
+
+        const personError = {
+            id: newPersonId,
+            nome: newPerson.nome + Date.now().toString(),
+            email: 'thiago.ramos@example.com', // email de outro person
+            documento: '99999999999'
+        };
+
+        await updateExistingPerson(personError);
+    }
+
+    await listAllPerson();
 
     console.log(LineCharacter);
-    console.log(`Teste deletar cliente com ID ${newClientid}`);
-    if (newClientid) {
-        await testDeleteClient(newClientid);
+    console.log(`Teste deletar pessoa com ID ${newPersonId}`);
+    if (newPersonId) {
+        await testdeletePerson(newPersonId);
     }
     console.log(LineCharacter);
 
-    console.log(`Teste deletar cliente com ID 1, com pedidos associados`);
-    await testDeleteClient(1);
+    console.log(LineCharacter);
+    console.log(`Teste deletar pessoa CNPJ com ID ${newPersonCnpjId}`);
+    if (newPersonCnpjId) {
+        await testdeletePerson(newPersonCnpjId);
+    }
     console.log(LineCharacter);
 
-    console.log(`Teste deletar cliente inexistente com ID 999999`);
-    await testDeleteClient(999999);
+    console.log(`Teste deletar pessoa com ID 1, com pedidos associados`);
+    await testdeletePerson(1);
+    console.log(LineCharacter);   
+
+    console.log(`Teste deletar pessoa inexistente com ID 999999`);
+    await testdeletePerson(999999);
     console.log(LineCharacter);
 
-    await listAllClients();
+    await listAllPerson();
 
     console.log(LineCharacter);
     console.log('Requisitos de produtos...');

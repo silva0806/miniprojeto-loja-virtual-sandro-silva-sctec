@@ -6,16 +6,16 @@
 --   DBeaver: abrir o arquivo (UTF-8) e usar "Executar script" (Alt+X).
 --   psql:    psql -U postgres -d lojavirtual -v ON_ERROR_STOP=1 -f database/seed.sql
 --
--- Não usa ids fixos: os relacionamentos são resolvidos por CPF do cliente,
+-- Não usa ids fixos: os relacionamentos são resolvidos por documento do cliente,
 -- data/hora do pedido e descrição do produto. Não apaga dados existentes.
--- Se algum CPF, e-mail ou descrição já existir (por exemplo, ao executar
+-- Se algum documento, e-mail ou descrição já existir (por exemplo, ao executar
 -- duas vezes), ocorre erro de unicidade e nada deve ser gravado. Neste
 -- caso execute ROLLBACK, não ignore o erro.
 --
--- Todos os dados são fictícios. Os CPFs têm dígito verificador inválido
+-- Todos os dados são fictícios. Os documentos têm dígito verificador inválido
 -- e os e-mails usam o domínio reservado example.com.
 --
--- Conteúdo: 20 clientes, 50 produtos, 100 pedidos, 230 itens,
+-- Conteúdo: 20 pessoas, 50 produtos, 100 pedidos, 230 itens,
 -- 100 pagamentos, 63 entradas e 206 saídas de estoque.
 -- =====================================================================
 
@@ -23,8 +23,8 @@ SET client_encoding = 'UTF8';
 
 BEGIN;
 
--- Clientes
-INSERT INTO public.clientes (nome, email, cpf) VALUES
+-- Pessoas
+INSERT INTO public.pessoas (nome, email, documento) VALUES
     ('Marcelo Vieira Pinto', 'marcelo.pinto@example.com', '31102274952'),
     ('Eduarda Carvalho Pereira', 'eduarda.pereira@example.com', '95392108790'),
     ('Thiago Azevedo Ramos', 'thiago.ramos@example.com', '67740017503'),
@@ -105,8 +105,8 @@ INSERT INTO public.produtos (descricao, preco, estoque) VALUES
     ('Botina de segurança com bico de aço', 139.90, 0);
 
 -- Pedidos
-INSERT INTO public.pedidos (data, status, id_clientes)
-SELECT v.data::timestamptz, v.status, c.id_clientes
+INSERT INTO public.pedidos (data, status, id_pessoas)
+SELECT v.data::timestamptz, v.status, c.id_pessoas
 FROM (VALUES
     ('2026-06-01 08:01:13-03', 'entregue', '93811247602'),
     ('2026-06-02 09:16:39-03', 'entregue', '93437066932'),
@@ -208,8 +208,8 @@ FROM (VALUES
     ('2026-11-23 09:46:23-03', 'cancelado', '95392108790'),
     ('2026-11-25 10:42:36-03', 'pendente', '65881277078'),
     ('2026-11-27 11:19:35-03', 'pendente', '13875482802')
-) AS v (data, status, cpf)
-JOIN public.clientes c ON c.cpf = v.cpf
+) AS v (data, status, documento)
+JOIN public.pessoas c ON c.documento = v.documento
 ORDER BY v.data::timestamptz;
 
 -- Itens dos pedidos (preco_unitario igual ao preço do produto)
@@ -446,9 +446,9 @@ FROM (VALUES
     ('65881277078', '2026-11-25 10:42:36-03', 'Calça jeans feminina cintura alta', 1, 139.90),
     ('13875482802', '2026-11-27 11:19:35-03', 'Café torrado e moído - pacote 500 g', 6, 24.90),
     ('13875482802', '2026-11-27 11:19:35-03', 'Sapato social masculino de couro', 1, 249.90)
-) AS v (cpf, data, descricao, quantidade, preco_unitario)
-JOIN public.clientes c ON c.cpf = v.cpf
-JOIN public.pedidos pe ON pe.id_clientes = c.id_clientes AND pe.data = v.data::timestamptz
+) AS v (documento, data, descricao, quantidade, preco_unitario)
+JOIN public.pessoas c ON c.documento = v.documento
+JOIN public.pedidos pe ON pe.id_pessoas = c.id_pessoas AND pe.data = v.data::timestamptz
 JOIN public.produtos pr ON pr.descricao = v.descricao
 ORDER BY pe.data, pr.id_produtos;
 
@@ -556,9 +556,9 @@ FROM (VALUES
     ('95392108790', '2026-11-23 09:46:23-03', '2026-11-24', 'Boleto', 639.70),
     ('65881277078', '2026-11-25 10:42:36-03', '2026-11-25', 'Cartão de Débito', 139.90),
     ('13875482802', '2026-11-27 11:19:35-03', '2026-11-27', 'Cartão de Crédito', 399.30)
-) AS v (cpf, data, data_pagamento, forma, valor)
-JOIN public.clientes c ON c.cpf = v.cpf
-JOIN public.pedidos pe ON pe.id_clientes = c.id_clientes AND pe.data = v.data::timestamptz
+) AS v (documento, data, data_pagamento, forma, valor)
+JOIN public.pessoas c ON c.documento = v.documento
+JOIN public.pedidos pe ON pe.id_pessoas = c.id_pessoas AND pe.data = v.data::timestamptz
 ORDER BY pe.data;
 
 -- Entradas de estoque (tipo 'E', anteriores a todos os pedidos)
@@ -634,14 +634,14 @@ ORDER BY v.data_movimento::timestamptz, pr.id_produtos;
 
 -- Saídas de estoque (tipo 'S'): uma por item de pedido pendente ou entregue,
 -- com a data do pedido. Pedidos cancelados não geram movimento.
--- O filtro por CPF limita a carga aos pedidos criados por este script.
+-- O filtro por documento limita a carga aos pedidos criados por este script.
 INSERT INTO public.movimentosprodutos (id_produtos, quantidade, tipo, data_movimento, id_pedidos_itens)
 SELECT i.id_produtos, i.quantidade, 'S', pe.data, i.id_pedidos_itens
 FROM public.pedidos_itens i
 JOIN public.pedidos pe ON pe.id_pedidos = i.id_pedidos
-JOIN public.clientes c ON c.id_clientes = pe.id_clientes
+JOIN public.pessoas c ON c.id_pessoas = pe.id_pessoas
 WHERE pe.status IN ('pendente', 'entregue')
-  AND c.cpf IN (
+  AND c.documento IN (
     '43123708429', '80352563864', '13875482802', '38309409474', '95392108790',
     '44105328124', '88052764649', '47234100079', '24319532898', '96842556165',
     '93811247602', '31102274952', '06326865536', '16008992775', '38318953094',
@@ -718,7 +718,7 @@ COMMIT;
 -- Os valores esperados consideram um banco que só contém esta carga.
 -- =====================================================================
 -- Contagens esperadas: 20, 50, 100, 230, 100, 269
--- SELECT (SELECT COUNT(*) FROM public.clientes) AS clientes,
+-- SELECT (SELECT COUNT(*) FROM public.pessoas) AS pessoas,
 --        (SELECT COUNT(*) FROM public.produtos) AS produtos,
 --        (SELECT COUNT(*) FROM public.pedidos) AS pedidos,
 --        (SELECT COUNT(*) FROM public.pedidos_itens) AS itens,
