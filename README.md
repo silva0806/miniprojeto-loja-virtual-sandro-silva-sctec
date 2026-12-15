@@ -47,4 +47,4 @@ Além dos requisitos do documento do trabalho, o projeto inclui o cadastro de co
 - O campo `cpf varchar(11)` passou a ser `documento varchar(14)`, guardado só com os dígitos, sem máscara. Com 11 dígitos é CPF e com 14 é CNPJ, validado no código da aplicação.
 - `pedidos` e `compras` apontam para `pessoas` por chave estrangeira.
 - A mudança foi feita em um PR próprio, antes de pedidos e compras, para que o restante do sistema já nasça usando a nova estrutura.
-- A compra é imutável, sem status e não altera o preço.
+- A compra é imutável, sem status e não altera o preço. Permite que o mesmo item repita em uma compra

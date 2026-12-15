@@ -31,7 +31,7 @@ async function registerEntry(connection: PoolClient, idProduct: number, quantity
     }
 }
 
-async function registerProductMovement(connection: PoolClient, idProduct: number, quantity: number, _type: tpMovement, idItemsOrder?: number): Promise<number | undefined> {
+async function registerProductMovement(connection: PoolClient, idProduct: number, quantity: number, _type: tpMovement, idItemOrigin?: number): Promise<number | undefined> {
     try {
 
         const product = await findProductById(idProduct);
@@ -51,8 +51,8 @@ async function registerProductMovement(connection: PoolClient, idProduct: number
         }
         
         const comandoInsert =
-            `INSERT INTO movimentosprodutos(id_produtos, quantidade, tipo, id_pedidos_itens)
-             VALUES($1, $2, $3, $4) 
+            `INSERT INTO movimentosprodutos(id_produtos, quantidade, tipo, id_pedidos_itens, id_compras_itens)
+             VALUES($1, $2, $3, $4, $5) 
              RETURNING id_movimentoprodutos::integer as id;`;
         const result = await connection.query<{ id: number }>(
             comandoInsert,
@@ -60,7 +60,8 @@ async function registerProductMovement(connection: PoolClient, idProduct: number
                 idProduct,
                 quantity,
                 _type,
-                _type === 'S' ? idItemsOrder ?? null : null
+                _type === 'S' ? idItemOrigin ?? null : null,
+                _type === 'E' ? idItemOrigin ?? null : null
             ]);
 
         if (result.rows.length === 0) {
@@ -74,7 +75,7 @@ async function registerProductMovement(connection: PoolClient, idProduct: number
     }
 }
 
-function validateQuantity(quantity: number, descricao: string): void {
+export function validateQuantity(quantity: number, descricao: string): void {
 
     if (!Number.isFinite(quantity)) {
         throw new ValidationError(`A quantidade do produto deve ser um valor válido: "${descricao}"`, "quantidade");

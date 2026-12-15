@@ -86,19 +86,19 @@ function validateDescription(descricao: string): void {
     }
 }
 
-function validatePrice(preco: number, descricao: string): void {
+export function validatePrice(preco: number, descricao: string, campoValidado: string = 'preço'): void {
     // Para impedir entrada de preço negativo, infinito/NaN e com mais de 2 casas decimais
 
     if (!Number.isFinite(preco)) {
-        throw new ValidationError(`O preço do produto deve ser um valor válido: "${descricao}"`, "preco");
+        throw new ValidationError(`O ${campoValidado} do produto deve ser um valor válido: "${descricao}"`, "preco");
     }
 
     if (preco <= 0) {
-        throw new ValidationError(`O preço do produto deve ser maior que zero: "${descricao}"`, "preco");
+        throw new ValidationError(`O ${campoValidado} do produto deve ser maior que zero: "${descricao}"`, "preco");
     }
 
     if (Number(preco.toFixed(2)) !== preco) {
-        throw new ValidationError(`O preço do produto deve ter no máximo 2 casas decimais: "${descricao}"`, "preco");
+        throw new ValidationError(`O ${campoValidado} do produto deve ter no máximo 2 casas decimais: "${descricao}"`, "preco");
     }
 }
 
