@@ -15,15 +15,16 @@
 -- Todos os dados são fictícios. Os documentos têm dígito verificador inválido
 -- e os e-mails usam o domínio reservado example.com.
 --
--- Conteúdo: 20 pessoas, 50 produtos, 100 pedidos, 230 itens,
--- 100 pagamentos, 63 entradas e 206 saídas de estoque.
+-- Conteúdo: 25 pessoas (20 clientes e 5 fornecedores), 50 produtos, 100 pedidos,
+-- 230 itens, 100 pagamentos, 41 compras com 63 itens, 63 entradas
+-- (origem: itens de compra) e 206 saídas de estoque (origem: itens de pedido).
 -- =====================================================================
 
 SET client_encoding = 'UTF8';
 
 BEGIN;
 
--- Pessoas
+-- Pessoas (20 clientes e 5 fornecedores, identificados pelo documento)
 INSERT INTO public.pessoas (nome, email, documento) VALUES
     ('Marcelo Vieira Pinto', 'marcelo.pinto@example.com', '31102274952'),
     ('Eduarda Carvalho Pereira', 'eduarda.pereira@example.com', '95392108790'),
@@ -44,7 +45,12 @@ INSERT INTO public.pessoas (nome, email, documento) VALUES
     ('Sabrina Cunha Machado', 'sabrina.machado@example.com', '37230203052'),
     ('João Pedro Cardoso', 'joao.cardoso@example.com', '96842556165'),
     ('Natália Correia Freitas', 'natalia.freitas@example.com', '06326865536'),
-    ('Felipe Augusto Ribeiro', 'felipe.ribeiro@example.com', '44105328124');
+    ('Felipe Augusto Ribeiro', 'felipe.ribeiro@example.com', '44105328124'),
+    ('Distribuidora Alimentos Brasil Ltda', 'compras@alimentosbrasil.example.com', '12345678000100'),
+    ('Confecções Estrela do Sul Ltda', 'vendas@estreladosul.example.com', '23456789000100'),
+    ('Eletrodomésticos Nova Casa S.A.', 'comercial@novacasa.example.com', '34567890000100'),
+    ('Tecnologia Conecta Importadora Ltda', 'pedidos@conecta.example.com', '45678901000100'),
+    ('Calçados Passo Firme Ltda', 'atendimento@passofirme.example.com', '56789012000199');
 
 -- Produtos (estoque inicia em 0 e é calculado após os movimentos)
 INSERT INTO public.produtos (descricao, preco, estoque) VALUES
@@ -561,76 +567,139 @@ JOIN public.pessoas c ON c.documento = v.documento
 JOIN public.pedidos pe ON pe.id_pessoas = c.id_pessoas AND pe.data = v.data::timestamptz
 ORDER BY pe.data;
 
--- Entradas de estoque (tipo 'E', anteriores a todos os pedidos)
-INSERT INTO public.movimentosprodutos (id_produtos, quantidade, tipo, data_movimento, id_pedidos_itens)
-SELECT pr.id_produtos, v.quantidade, 'E', v.data_movimento::timestamptz, NULL
+-- Compras: uma por fornecedor por dia, agrupando as entradas de estoque iniciais.
+-- A data da compra é a da primeira entrada do grupo.
+INSERT INTO public.compras (data, id_pessoas)
+SELECT v.data::timestamptz, f.id_pessoas
 FROM (VALUES
-    ('Sandália feminina de salto bloco', 15, '2026-05-04 08:25:00-03'),
-    ('Saia jeans feminina curta', 20, '2026-05-04 10:55:00-03'),
-    ('Micro-ondas 32 L', 18, '2026-05-04 14:43:00-03'),
-    ('Tênis casual feminino branco', 13, '2026-05-04 15:25:00-03'),
-    ('Arroz branco tipo 1 - pacote 5 kg', 58, '2026-05-04 16:20:00-03'),
-    ('Camisa social masculina manga longa', 9, '2026-05-05 10:31:00-03'),
-    ('Fone de ouvido Bluetooth intra-auricular', 10, '2026-05-05 10:52:00-03'),
-    ('Pijama adulto de malha duas peças', 15, '2026-05-05 12:00:00-03'),
-    ('Batedeira planetária 600 W', 7, '2026-05-05 13:08:00-03'),
-    ('Sapatênis masculino', 12, '2026-05-05 15:25:00-03'),
-    ('Fritadeira elétrica sem óleo 4 L', 14, '2026-05-06 08:13:00-03'),
-    ('Sapato social masculino de couro', 18, '2026-05-06 09:57:00-03'),
-    ('Aspirador de pó vertical 1000 W', 10, '2026-05-06 13:42:00-03'),
-    ('Sapatilha feminina bico fino', 18, '2026-05-06 16:48:00-03'),
-    ('Café torrado e moído - pacote 500 g', 82, '2026-05-06 17:47:00-03'),
-    ('Tablet 10 polegadas 64 GB', 11, '2026-05-07 08:48:00-03'),
-    ('Tênis de corrida masculino', 13, '2026-05-07 11:55:00-03'),
-    ('Blusa de moletom com capuz unissex', 21, '2026-05-07 12:46:00-03'),
-    ('Botina de segurança com bico de aço', 20, '2026-05-07 15:24:00-03'),
-    ('Tênis infantil com velcro', 7, '2026-05-08 08:07:00-03'),
-    ('Ferro de passar a vapor', 21, '2026-05-08 12:50:00-03'),
-    ('Macarrão espaguete de sêmola - pacote 500 g', 39, '2026-05-08 16:39:00-03'),
-    ('Biscoito cream cracker - pacote 350 g', 48, '2026-05-09 10:25:00-03'),
-    ('Feijão carioca tipo 1 - pacote 1 kg', 45, '2026-05-09 10:52:00-03'),
-    ('Jaqueta corta-vento unissex', 15, '2026-05-09 12:07:00-03'),
-    ('Smartwatch com monitor cardíaco', 23, '2026-05-09 14:23:00-03'),
-    ('Notebook 15,6 polegadas 8 GB RAM SSD 256 GB', 15, '2026-05-09 14:27:00-03'),
-    ('Kit 3 pares de meias esportivas', 20, '2026-05-09 14:39:00-03'),
-    ('Vestido midi floral feminino', 18, '2026-05-09 17:44:00-03'),
-    ('Ventilador de coluna 40 cm', 22, '2026-05-10 08:28:00-03'),
-    ('Fogão 4 bocas com acendimento automático', 15, '2026-05-10 09:46:00-03'),
-    ('Smart TV LED 50 polegadas 4K', 12, '2026-05-10 10:31:00-03'),
-    ('Calça jeans feminina cintura alta', 22, '2026-05-10 11:09:00-03'),
-    ('Camiseta masculina de algodão gola redonda', 16, '2026-05-10 14:54:00-03'),
-    ('Geladeira frost free duplex 375 L', 18, '2026-05-11 08:05:00-03'),
-    ('Leite integral UHT - caixa 1 L', 56, '2026-05-11 12:25:00-03'),
-    ('Liquidificador 1200 W com jarra de vidro', 12, '2026-05-11 13:07:00-03'),
-    ('Bota coturno feminina', 16, '2026-05-11 14:16:00-03'),
-    ('Chinelo de dedo unissex', 18, '2026-05-11 16:56:00-03'),
-    ('Smartphone 128 GB tela 6,5 polegadas', 17, '2026-05-11 17:18:00-03'),
-    ('Bermuda masculina de sarja', 13, '2026-05-11 17:33:00-03'),
-    ('Monitor LED 24 polegadas Full HD', 13, '2026-05-12 08:38:00-03'),
-    ('Molho de tomate tradicional - sachê 300 g', 73, '2026-05-12 08:48:00-03'),
-    ('Açúcar refinado - pacote 1 kg', 36, '2026-05-12 09:46:00-03'),
-    ('Roteador Wi-Fi dual band', 19, '2026-05-12 10:12:00-03'),
-    ('Caixa de som portátil à prova d''água', 16, '2026-05-12 11:07:00-03'),
-    ('Teclado e mouse sem fio - combo', 16, '2026-05-12 13:56:00-03'),
-    ('Farinha de trigo especial - pacote 1 kg', 63, '2026-05-12 15:06:00-03'),
-    ('Óleo de soja - garrafa 900 ml', 50, '2026-05-12 16:30:00-03'),
-    ('Máquina de lavar roupas 12 kg', 11, '2026-05-12 17:50:00-03'),
-    ('Óleo de soja - garrafa 900 ml', 17, '2026-05-18 10:11:00-03'),
-    ('Geladeira frost free duplex 375 L', 20, '2026-05-18 15:50:00-03'),
-    ('Camisa social masculina manga longa', 9, '2026-05-19 09:55:00-03'),
-    ('Notebook 15,6 polegadas 8 GB RAM SSD 256 GB', 13, '2026-05-21 10:09:00-03'),
-    ('Monitor LED 24 polegadas Full HD', 10, '2026-05-21 12:43:00-03'),
-    ('Tênis infantil com velcro', 5, '2026-05-23 12:41:00-03'),
-    ('Tênis de corrida masculino', 14, '2026-05-23 13:29:00-03'),
-    ('Blusa de moletom com capuz unissex', 17, '2026-05-24 12:43:00-03'),
-    ('Fritadeira elétrica sem óleo 4 L', 12, '2026-05-24 17:40:00-03'),
-    ('Liquidificador 1200 W com jarra de vidro', 8, '2026-05-25 08:35:00-03'),
-    ('Chinelo de dedo unissex', 15, '2026-05-25 13:43:00-03'),
-    ('Biscoito cream cracker - pacote 350 g', 5, '2026-05-25 15:54:00-03'),
-    ('Arroz branco tipo 1 - pacote 5 kg', 6, '2026-05-25 17:55:00-03')
-) AS v (descricao, quantidade, data_movimento)
+    ('2026-05-04 08:25:00-03', '56789012000199'),
+    ('2026-05-04 10:55:00-03', '23456789000100'),
+    ('2026-05-04 14:43:00-03', '34567890000100'),
+    ('2026-05-04 16:20:00-03', '12345678000100'),
+    ('2026-05-05 10:31:00-03', '23456789000100'),
+    ('2026-05-05 10:52:00-03', '45678901000100'),
+    ('2026-05-05 13:08:00-03', '34567890000100'),
+    ('2026-05-05 15:25:00-03', '56789012000199'),
+    ('2026-05-06 08:13:00-03', '34567890000100'),
+    ('2026-05-06 09:57:00-03', '56789012000199'),
+    ('2026-05-06 17:47:00-03', '12345678000100'),
+    ('2026-05-07 08:48:00-03', '45678901000100'),
+    ('2026-05-07 11:55:00-03', '56789012000199'),
+    ('2026-05-07 12:46:00-03', '23456789000100'),
+    ('2026-05-08 08:07:00-03', '56789012000199'),
+    ('2026-05-08 12:50:00-03', '34567890000100'),
+    ('2026-05-08 16:39:00-03', '12345678000100'),
+    ('2026-05-09 10:25:00-03', '12345678000100'),
+    ('2026-05-09 12:07:00-03', '23456789000100'),
+    ('2026-05-09 14:23:00-03', '45678901000100'),
+    ('2026-05-10 08:28:00-03', '34567890000100'),
+    ('2026-05-10 10:31:00-03', '45678901000100'),
+    ('2026-05-10 11:09:00-03', '23456789000100'),
+    ('2026-05-11 08:05:00-03', '34567890000100'),
+    ('2026-05-11 12:25:00-03', '12345678000100'),
+    ('2026-05-11 14:16:00-03', '56789012000199'),
+    ('2026-05-11 17:18:00-03', '45678901000100'),
+    ('2026-05-11 17:33:00-03', '23456789000100'),
+    ('2026-05-12 08:38:00-03', '45678901000100'),
+    ('2026-05-12 08:48:00-03', '12345678000100'),
+    ('2026-05-12 17:50:00-03', '34567890000100'),
+    ('2026-05-18 10:11:00-03', '12345678000100'),
+    ('2026-05-18 15:50:00-03', '34567890000100'),
+    ('2026-05-19 09:55:00-03', '23456789000100'),
+    ('2026-05-21 10:09:00-03', '45678901000100'),
+    ('2026-05-23 12:41:00-03', '56789012000199'),
+    ('2026-05-24 12:43:00-03', '23456789000100'),
+    ('2026-05-24 17:40:00-03', '34567890000100'),
+    ('2026-05-25 08:35:00-03', '34567890000100'),
+    ('2026-05-25 13:43:00-03', '56789012000199'),
+    ('2026-05-25 15:54:00-03', '12345678000100')
+) AS v (data, documento)
+JOIN public.pessoas f ON f.documento = v.documento
+ORDER BY v.data::timestamptz, f.id_pessoas;
+
+-- Itens das compras (preco_unitario = custo, 60% do preço de venda do produto)
+INSERT INTO public.compras_itens (id_compras, id_produtos, quantidade, preco_unitario)
+SELECT co.id_compras, pr.id_produtos, v.quantidade, ROUND(pr.preco * 0.60, 2)
+FROM (VALUES
+    ('56789012000199', '2026-05-04 08:25:00-03', 'Sandália feminina de salto bloco', 15),
+    ('56789012000199', '2026-05-04 08:25:00-03', 'Tênis casual feminino branco', 13),
+    ('23456789000100', '2026-05-04 10:55:00-03', 'Saia jeans feminina curta', 20),
+    ('34567890000100', '2026-05-04 14:43:00-03', 'Micro-ondas 32 L', 18),
+    ('12345678000100', '2026-05-04 16:20:00-03', 'Arroz branco tipo 1 - pacote 5 kg', 58),
+    ('23456789000100', '2026-05-05 10:31:00-03', 'Camisa social masculina manga longa', 9),
+    ('23456789000100', '2026-05-05 10:31:00-03', 'Pijama adulto de malha duas peças', 15),
+    ('45678901000100', '2026-05-05 10:52:00-03', 'Fone de ouvido Bluetooth intra-auricular', 10),
+    ('34567890000100', '2026-05-05 13:08:00-03', 'Batedeira planetária 600 W', 7),
+    ('56789012000199', '2026-05-05 15:25:00-03', 'Sapatênis masculino', 12),
+    ('34567890000100', '2026-05-06 08:13:00-03', 'Fritadeira elétrica sem óleo 4 L', 14),
+    ('34567890000100', '2026-05-06 08:13:00-03', 'Aspirador de pó vertical 1000 W', 10),
+    ('56789012000199', '2026-05-06 09:57:00-03', 'Sapato social masculino de couro', 18),
+    ('56789012000199', '2026-05-06 09:57:00-03', 'Sapatilha feminina bico fino', 18),
+    ('12345678000100', '2026-05-06 17:47:00-03', 'Café torrado e moído - pacote 500 g', 82),
+    ('45678901000100', '2026-05-07 08:48:00-03', 'Tablet 10 polegadas 64 GB', 11),
+    ('56789012000199', '2026-05-07 11:55:00-03', 'Tênis de corrida masculino', 13),
+    ('56789012000199', '2026-05-07 11:55:00-03', 'Botina de segurança com bico de aço', 20),
+    ('23456789000100', '2026-05-07 12:46:00-03', 'Blusa de moletom com capuz unissex', 21),
+    ('56789012000199', '2026-05-08 08:07:00-03', 'Tênis infantil com velcro', 7),
+    ('34567890000100', '2026-05-08 12:50:00-03', 'Ferro de passar a vapor', 21),
+    ('12345678000100', '2026-05-08 16:39:00-03', 'Macarrão espaguete de sêmola - pacote 500 g', 39),
+    ('12345678000100', '2026-05-09 10:25:00-03', 'Biscoito cream cracker - pacote 350 g', 48),
+    ('12345678000100', '2026-05-09 10:25:00-03', 'Feijão carioca tipo 1 - pacote 1 kg', 45),
+    ('23456789000100', '2026-05-09 12:07:00-03', 'Jaqueta corta-vento unissex', 15),
+    ('23456789000100', '2026-05-09 12:07:00-03', 'Kit 3 pares de meias esportivas', 20),
+    ('23456789000100', '2026-05-09 12:07:00-03', 'Vestido midi floral feminino', 18),
+    ('45678901000100', '2026-05-09 14:23:00-03', 'Smartwatch com monitor cardíaco', 23),
+    ('45678901000100', '2026-05-09 14:23:00-03', 'Notebook 15,6 polegadas 8 GB RAM SSD 256 GB', 15),
+    ('34567890000100', '2026-05-10 08:28:00-03', 'Ventilador de coluna 40 cm', 22),
+    ('34567890000100', '2026-05-10 08:28:00-03', 'Fogão 4 bocas com acendimento automático', 15),
+    ('45678901000100', '2026-05-10 10:31:00-03', 'Smart TV LED 50 polegadas 4K', 12),
+    ('23456789000100', '2026-05-10 11:09:00-03', 'Calça jeans feminina cintura alta', 22),
+    ('23456789000100', '2026-05-10 11:09:00-03', 'Camiseta masculina de algodão gola redonda', 16),
+    ('34567890000100', '2026-05-11 08:05:00-03', 'Geladeira frost free duplex 375 L', 18),
+    ('34567890000100', '2026-05-11 08:05:00-03', 'Liquidificador 1200 W com jarra de vidro', 12),
+    ('12345678000100', '2026-05-11 12:25:00-03', 'Leite integral UHT - caixa 1 L', 56),
+    ('56789012000199', '2026-05-11 14:16:00-03', 'Bota coturno feminina', 16),
+    ('56789012000199', '2026-05-11 14:16:00-03', 'Chinelo de dedo unissex', 18),
+    ('45678901000100', '2026-05-11 17:18:00-03', 'Smartphone 128 GB tela 6,5 polegadas', 17),
+    ('23456789000100', '2026-05-11 17:33:00-03', 'Bermuda masculina de sarja', 13),
+    ('45678901000100', '2026-05-12 08:38:00-03', 'Monitor LED 24 polegadas Full HD', 13),
+    ('45678901000100', '2026-05-12 08:38:00-03', 'Roteador Wi-Fi dual band', 19),
+    ('45678901000100', '2026-05-12 08:38:00-03', 'Caixa de som portátil à prova d''água', 16),
+    ('45678901000100', '2026-05-12 08:38:00-03', 'Teclado e mouse sem fio - combo', 16),
+    ('12345678000100', '2026-05-12 08:48:00-03', 'Molho de tomate tradicional - sachê 300 g', 73),
+    ('12345678000100', '2026-05-12 08:48:00-03', 'Açúcar refinado - pacote 1 kg', 36),
+    ('12345678000100', '2026-05-12 08:48:00-03', 'Farinha de trigo especial - pacote 1 kg', 63),
+    ('12345678000100', '2026-05-12 08:48:00-03', 'Óleo de soja - garrafa 900 ml', 50),
+    ('34567890000100', '2026-05-12 17:50:00-03', 'Máquina de lavar roupas 12 kg', 11),
+    ('12345678000100', '2026-05-18 10:11:00-03', 'Óleo de soja - garrafa 900 ml', 17),
+    ('34567890000100', '2026-05-18 15:50:00-03', 'Geladeira frost free duplex 375 L', 20),
+    ('23456789000100', '2026-05-19 09:55:00-03', 'Camisa social masculina manga longa', 9),
+    ('45678901000100', '2026-05-21 10:09:00-03', 'Notebook 15,6 polegadas 8 GB RAM SSD 256 GB', 13),
+    ('45678901000100', '2026-05-21 10:09:00-03', 'Monitor LED 24 polegadas Full HD', 10),
+    ('56789012000199', '2026-05-23 12:41:00-03', 'Tênis infantil com velcro', 5),
+    ('56789012000199', '2026-05-23 12:41:00-03', 'Tênis de corrida masculino', 14),
+    ('23456789000100', '2026-05-24 12:43:00-03', 'Blusa de moletom com capuz unissex', 17),
+    ('34567890000100', '2026-05-24 17:40:00-03', 'Fritadeira elétrica sem óleo 4 L', 12),
+    ('34567890000100', '2026-05-25 08:35:00-03', 'Liquidificador 1200 W com jarra de vidro', 8),
+    ('56789012000199', '2026-05-25 13:43:00-03', 'Chinelo de dedo unissex', 15),
+    ('12345678000100', '2026-05-25 15:54:00-03', 'Biscoito cream cracker - pacote 350 g', 5),
+    ('12345678000100', '2026-05-25 15:54:00-03', 'Arroz branco tipo 1 - pacote 5 kg', 6)
+) AS v (documento, data, descricao, quantidade)
+JOIN public.pessoas f ON f.documento = v.documento
+JOIN public.compras co ON co.id_pessoas = f.id_pessoas AND co.data = v.data::timestamptz
 JOIN public.produtos pr ON pr.descricao = v.descricao
-ORDER BY v.data_movimento::timestamptz, pr.id_produtos;
+ORDER BY co.data, pr.id_produtos;
+
+-- Entradas de estoque (tipo 'E'): uma por item de compra, com a data da compra,
+-- anteriores a todos os pedidos. O filtro por documento limita a carga às compras
+-- criadas por este script.
+INSERT INTO public.movimentosprodutos (id_produtos, quantidade, tipo, data_movimento, id_compras_itens)
+SELECT ci.id_produtos, ci.quantidade, 'E', co.data, ci.id_compras_itens
+FROM public.compras_itens ci
+JOIN public.compras co ON co.id_compras = ci.id_compras
+JOIN public.pessoas f ON f.id_pessoas = co.id_pessoas
+WHERE f.documento IN ('12345678000100', '23456789000100', '34567890000100', '45678901000100', '56789012000199')
+ORDER BY co.data, ci.id_compras_itens;
 
 -- Saídas de estoque (tipo 'S'): uma por item de pedido pendente ou entregue,
 -- com a data do pedido. Pedidos cancelados não geram movimento.
@@ -717,12 +786,14 @@ COMMIT;
 -- Consultas de conferência (descomente para executar).
 -- Os valores esperados consideram um banco que só contém esta carga.
 -- =====================================================================
--- Contagens esperadas: 20, 50, 100, 230, 100, 269
+-- Contagens esperadas: 25, 50, 100, 230, 100, 41, 63, 269
 -- SELECT (SELECT COUNT(*) FROM public.pessoas) AS pessoas,
 --        (SELECT COUNT(*) FROM public.produtos) AS produtos,
 --        (SELECT COUNT(*) FROM public.pedidos) AS pedidos,
 --        (SELECT COUNT(*) FROM public.pedidos_itens) AS itens,
 --        (SELECT COUNT(*) FROM public.pagamentos) AS pagamentos,
+--        (SELECT COUNT(*) FROM public.compras) AS compras,
+--        (SELECT COUNT(*) FROM public.compras_itens) AS itens_compras,
 --        (SELECT COUNT(*) FROM public.movimentosprodutos) AS movimentos;
 --
 -- Pedidos por status e pagamentos por forma
@@ -743,6 +814,11 @@ COMMIT;
 -- LEFT JOIN (SELECT id_produtos, SUM(CASE tipo WHEN 'E' THEN quantidade ELSE -quantidade END) AS saldo
 --            FROM public.movimentosprodutos GROUP BY id_produtos) m ON m.id_produtos = p.id_produtos
 -- WHERE p.estoque <> COALESCE(m.saldo, 0) OR p.estoque < 0;
+--
+-- Movimento sem origem ou com duas origens (esperado: nenhuma linha)
+-- SELECT * FROM public.movimentosprodutos
+-- WHERE (id_pedidos_itens IS NULL AND id_compras_itens IS NULL)
+--    OR (id_pedidos_itens IS NOT NULL AND id_compras_itens IS NOT NULL);
 --
 -- Saldo acumulado negativo em algum momento (esperado: nenhuma linha)
 -- SELECT *

@@ -30,7 +30,9 @@ npx tsc --init
 - Criado as pasta src e dist
 - Editado arquivo tsconfig.json e descomentado as linhas "rootDir": "./src" e "outDir": "./dist", alterar "verbatimModuleSyntax": false
 - Banco de dados instalar com o psql, a partir da pasta do projeto:
-psql -U postgres -d postgres -v ON_ERROR_STOP=1 -f database/schema.sql
+psql -U postgres -d postgres -P pager=off -v ON_ERROR_STOP=1 -f database/schema.sql
+- Há databasse/seed.sql, com dados para popular o banco. Execute o executando o comando:
+psql -U postgres -d lojavirtual -P pager=off -v ON_ERROR_STOP=1 -f database/seed.sql
 - pacotes do postgres, executar
 npm install pg 
 npm install dotenv
@@ -45,3 +47,4 @@ Além dos requisitos do documento do trabalho, o projeto inclui o cadastro de co
 - O campo `cpf varchar(11)` passou a ser `documento varchar(14)`, guardado só com os dígitos, sem máscara. Com 11 dígitos é CPF e com 14 é CNPJ, validado no código da aplicação.
 - `pedidos` e `compras` apontam para `pessoas` por chave estrangeira.
 - A mudança foi feita em um PR próprio, antes de pedidos e compras, para que o restante do sistema já nasça usando a nova estrutura.
+- A compra é imutável, sem status e não altera o preço.
