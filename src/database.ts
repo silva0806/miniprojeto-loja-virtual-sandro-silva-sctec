@@ -1,6 +1,5 @@
 import 'dotenv/config';
 import { Pool, PoolClient } from 'pg';
-import { ValidationError } from './errors';
 
 const dbHost = process.env.DB_HOST;
 const dbPort = Number(process.env.DB_PORT);

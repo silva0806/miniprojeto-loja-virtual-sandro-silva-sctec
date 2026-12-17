@@ -12,4 +12,18 @@ export interface ProductData {
     descricao: string;
     preco: number;
     estoque: number;
-}
+};
+
+export type PurchaseItem = {
+    idProduto: number;
+    quantidade: number;
+    precoUnitario: number;
+};
+
+export type NewPurchase = {
+    idPessoa: number;
+    itens: PurchaseItem[];
+};
+
+export type Purchase = NewPurchase & { id: number; data: Date };
+
