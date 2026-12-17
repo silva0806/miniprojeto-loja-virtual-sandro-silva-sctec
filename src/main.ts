@@ -4,6 +4,7 @@ import { showError } from './errors';
 import { testMovement } from './tests/testsmovement';
 import { testPeople } from './tests/testspeople';
 import { testProducts } from './tests/testsproducts';
+import { testPurchases } from './tests/testspurchases';
 
 async function connectToDatabase() {
     console.log(LineCharacter);
@@ -27,6 +28,8 @@ async function main() {
     await testProducts();
 
     await testMovement();
+
+    await testPurchases();
 }
 
 main().catch(console.error);
