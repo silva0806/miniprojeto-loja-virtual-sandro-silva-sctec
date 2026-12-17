@@ -1,5 +1,5 @@
 import { withTransaction } from "./database";
-import { ValidationError } from "./errors";
+import { translateError, ValidationError } from "./errors";
 import { registerEntryMovement, validateQuantity } from "./inventory";
 import { findPersonById } from "./people";
 import { findProductById, validatePrice } from "./products";
@@ -32,34 +32,38 @@ export async function createPurchase(purchase: NewPurchase): Promise<number> {
 
     await validatePurchase(purchase);
 
-    return await withTransaction(async (c) => {
+    try {
+        return await withTransaction(async (c) => {
 
-        const newPurchase = await c.query<{ id: number }>(
-            `INSERT INTO compras (data, id_pessoas) VALUES (now(), $1) RETURNING id_compras::integer as id`,
-            [purchase.idPessoa]
-        );
-        if (!newPurchase.rows[0]) {
-            throw new ValidationError('Erro ao cadastrar compra');
-        }
-
-        const idPurchase = newPurchase.rows[0].id;
-
-        for (const item of purchase.itens) {
-
-            const newItem = await c.query<{ id: number }>(
-                `INSERT INTO compras_itens (id_compras, id_produtos, quantidade, preco_unitario) 
-                VALUES ($1, $2, $3, $4) RETURNING id_compras_itens::integer as id`,
-                [idPurchase, item.idProduto, item.quantidade, item.precoUnitario]
+            const newPurchase = await c.query<{ id: number }>(
+                `INSERT INTO compras (data, id_pessoas) VALUES (now(), $1) RETURNING id_compras::integer as id`,
+                [purchase.idPessoa]
             );
-            if (!newItem.rows[0]) {
-                throw new ValidationError('Erro ao cadastrar item da compra: ' + item.idProduto);
+            if (!newPurchase.rows[0]) {
+                throw new ValidationError('Erro ao cadastrar compra');
             }
 
-            const idItem = newItem.rows[0].id;
+            const idPurchase = newPurchase.rows[0].id;
 
-            await registerEntryMovement(c, item.idProduto, item.quantidade, idItem);
-        }
+            for (const item of purchase.itens) {
 
-        return idPurchase;
-    });
+                const newItem = await c.query<{ id: number }>(
+                    `INSERT INTO compras_itens (id_compras, id_produtos, quantidade, preco_unitario) 
+                VALUES ($1, $2, $3, $4) RETURNING id_compras_itens::integer as id`,
+                    [idPurchase, item.idProduto, item.quantidade, item.precoUnitario]
+                );
+                if (!newItem.rows[0]) {
+                    throw new ValidationError('Erro ao cadastrar item da compra: ' + item.idProduto);
+                }
+
+                const idItem = newItem.rows[0].id;
+
+                await registerEntryMovement(c, item.idProduto, item.quantidade, idItem);
+            }
+
+            return idPurchase;
+        });
+    } catch (error) {
+        throw translateError(error);
+    }
 }
