@@ -61,4 +61,4 @@ Além dos requisitos do documento do trabalho, o projeto inclui o cadastro de co
 - Cada item gera um movimento de entrada em `movimentosprodutos`, ligado ao item pela coluna `id_compras_itens`.
 - Atomicidade: a compra, os itens, os movimentos e o estoque entram juntos ou nenhum entra. Se qualquer item falhar, tudo é desfeito.
 - O mesmo produto pode aparecer mais de uma vez na lista: cada linha é um item e gera o seu movimento.
-- Os testes cobrem as recusas e o rollback.
+- Os testes (src/tests/testspurchases.ts) cobrem as recusas e o rollback.
