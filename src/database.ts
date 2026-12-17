@@ -1,5 +1,5 @@
 import 'dotenv/config';
-import { Pool } from "pg";
+import { Pool, PoolClient } from 'pg';
 
 const dbHost = process.env.DB_HOST;
 const dbPort = Number(process.env.DB_PORT);
@@ -16,3 +16,26 @@ export const pool = new Pool({
   min: 2,
   max: 10,
 });
+
+// Executar N SQL na mesma transação
+// Generics e callback, devolver Promise
+export async function withTransaction<T>(
+  work: (client: PoolClient) => Promise<T>
+): Promise<T> {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const result = await work(client);   // roda o trabalho com a conexão
+    await client.query('COMMIT');
+    return result;
+  } catch (error) {
+    try {
+      await client.query('ROLLBACK');
+    } catch {
+      // o erro original é o que importa
+    }
+    throw error;
+  } finally {
+    client.release();
+  }
+}

@@ -38,23 +38,23 @@ SET default_tablespace = '';
 SET default_table_access_method = heap;
 
 --
--- Name: clientes; Type: TABLE; Schema: public; Owner: -
+-- Name: pessoas; Type: TABLE; Schema: public; Owner: -
 --
 
-CREATE TABLE public.clientes (
-    id_clientes bigint NOT NULL,
+CREATE TABLE public.pessoas (
+    id_pessoas bigint NOT NULL,
     nome character varying(100) NOT NULL,
     email character varying(250) NOT NULL,
-    cpf character varying(11) NOT NULL
+    documento character varying(14) NOT NULL
 );
 
 
 --
--- Name: clientes_id_clientes_seq; Type: SEQUENCE; Schema: public; Owner: -
+-- Name: pessoas_id_pessoas_seq; Type: SEQUENCE; Schema: public; Owner: -
 --
 
-ALTER TABLE public.clientes ALTER COLUMN id_clientes ADD GENERATED ALWAYS AS IDENTITY (
-    SEQUENCE NAME public.clientes_id_clientes_seq
+ALTER TABLE public.pessoas ALTER COLUMN id_pessoas ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.pessoas_id_pessoas_seq
     START WITH 1
     INCREMENT BY 1
     NO MINVALUE
@@ -68,8 +68,8 @@ ALTER TABLE public.clientes ALTER COLUMN id_clientes ADD GENERATED ALWAYS AS IDE
 --
 
 CREATE TABLE public.produtos (
-    descricao character varying(120) NOT NULL,    
     id_produtos bigint NOT NULL,
+    descricao character varying(120) NOT NULL,    
     preco numeric(18,2) NOT NULL,
     estoque numeric(18,4) DEFAULT 0 NOT NULL
 );
@@ -124,7 +124,7 @@ CREATE TABLE public.pedidos (
     id_pedidos bigint NOT NULL,
     data timestamp with time zone NOT NULL,
     status character varying(20) NOT NULL,
-    id_clientes bigint NOT NULL
+    id_pessoas bigint NOT NULL
 );
 
 
@@ -170,7 +170,58 @@ ALTER TABLE public.pedidos_itens ALTER COLUMN id_pedidos_itens ADD GENERATED ALW
 
 
 --
--- Data for Name: clientes; Type: TABLE DATA; Schema: public; Owner: -
+-- Name: compras; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.compras (
+    id_compras bigint NOT NULL,
+    data timestamp with time zone NOT NULL,
+    id_pessoas bigint NOT NULL
+);
+
+
+--
+-- Name: compras_id_compras_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.compras ALTER COLUMN id_compras ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.compras_id_compras_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+
+--
+-- Name: compras_itens; Type: TABLE; Schema: public; Owner: -
+--
+
+CREATE TABLE public.compras_itens (
+    id_compras_itens bigint NOT NULL,
+    id_compras bigint NOT NULL,
+    id_produtos bigint NOT NULL,
+    quantidade numeric(18,4) NOT NULL,
+    preco_unitario numeric(18,2) NOT NULL
+);
+
+
+--
+-- Name: compras_itens_id_compras_itens_seq; Type: SEQUENCE; Schema: public; Owner: -
+--
+
+ALTER TABLE public.compras_itens ALTER COLUMN id_compras_itens ADD GENERATED ALWAYS AS IDENTITY (
+    SEQUENCE NAME public.compras_itens_id_compras_itens_seq
+    START WITH 1
+    INCREMENT BY 1
+    NO MINVALUE
+    NO MAXVALUE
+    CACHE 1
+);
+
+--
+-- Data for Name: pessoas; Type: TABLE DATA; Schema: public; Owner: -
 --
 
 -- (tabela sem registros no dump)
@@ -205,10 +256,10 @@ ALTER TABLE public.pedidos_itens ALTER COLUMN id_pedidos_itens ADD GENERATED ALW
 
 
 --
--- Name: clientes_id_clientes_seq; Type: SEQUENCE SET; Schema: public; Owner: -
+-- Name: pessoas_id_pessoas_seq; Type: SEQUENCE SET; Schema: public; Owner: -
 --
 
-SELECT pg_catalog.setval('public.clientes_id_clientes_seq', 1, false);
+SELECT pg_catalog.setval('public.pessoas_id_pessoas_seq', 1, false);
 
 
 --
@@ -240,27 +291,27 @@ SELECT pg_catalog.setval('public.pedidos_itens_id_pedidos_itens_seq', 1, false);
 
 
 --
--- Name: clientes clientes_cpf_uk; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: pessoas pessoas_documento_uk; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.clientes
-    ADD CONSTRAINT clientes_cpf_uk UNIQUE (cpf);
-
-
---
--- Name: clientes clientes_email_uk; Type: CONSTRAINT; Schema: public; Owner: -
---
-
-ALTER TABLE ONLY public.clientes
-    ADD CONSTRAINT clientes_email_uk UNIQUE (email);
+ALTER TABLE ONLY public.pessoas
+    ADD CONSTRAINT pessoas_documento_uk UNIQUE (documento);
 
 
 --
--- Name: clientes clientes_pk; Type: CONSTRAINT; Schema: public; Owner: -
+-- Name: pessoas pessoas_email_uk; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
-ALTER TABLE ONLY public.clientes
-    ADD CONSTRAINT clientes_pk PRIMARY KEY (id_clientes);
+ALTER TABLE ONLY public.pessoas
+    ADD CONSTRAINT pessoas_email_uk UNIQUE (email);
+
+
+--
+-- Name: pessoas pessoas_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.pessoas
+    ADD CONSTRAINT pessoas_pk PRIMARY KEY (id_pessoas);
 
 
 --
@@ -294,12 +345,26 @@ ALTER TABLE ONLY public.pedidos_itens
 ALTER TABLE ONLY public.pedidos
     ADD CONSTRAINT pedidos_pk PRIMARY KEY (id_pedidos);
 
+--
+-- Name: compras compras_pk; Type: CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.compras
+    ADD CONSTRAINT compras_pk PRIMARY KEY (id_compras);
 
 --
--- Name: clientes_nome_idx; Type: INDEX; Schema: public; Owner: -
+-- Name: compras_itens compras_itens_pk; Type: CONSTRAINT; Schema: public; Owner: -
 --
 
-CREATE INDEX clientes_nome_idx ON public.clientes USING btree (nome);
+ALTER TABLE ONLY public.compras_itens
+    ADD CONSTRAINT compras_itens_pk PRIMARY KEY (id_compras_itens);
+
+
+--
+-- Name: pessoas_nome_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX pessoas_nome_idx ON public.pessoas USING btree (nome);
 
 
 --
@@ -310,10 +375,10 @@ CREATE INDEX pagamentos_id_pedidos_idx ON public.pagamentos USING btree (id_pedi
 
 
 --
--- Name: pedidos_id_clientes_idx; Type: INDEX; Schema: public; Owner: -
+-- Name: pedidos_id_pessoas_idx; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX pedidos_id_clientes_idx ON public.pedidos USING btree (id_clientes);
+CREATE INDEX pedidos_id_pessoas_idx ON public.pedidos USING btree (id_pessoas);
 
 
 --
@@ -329,6 +394,23 @@ CREATE INDEX pedidos_itens_id_pedidos_idx ON public.pedidos_itens USING btree (i
 
 CREATE INDEX pedidos_itens_id_produtos_idx ON public.pedidos_itens USING btree (id_produtos);
 
+--
+-- Name: compras_id_pessoas_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX compras_id_pessoas_idx ON public.compras USING btree (id_pessoas);
+
+--
+-- Name: compras_itens_id_compras_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX compras_itens_id_compras_idx ON public.compras_itens USING btree (id_compras);
+
+--
+-- Name: compras_itens_id_produtos_idx; Type: INDEX; Schema: public; Owner: -
+--
+
+CREATE INDEX compras_itens_id_produtos_idx ON public.compras_itens USING btree (id_produtos);
 
 --
 -- Name: produtos_descricao_lower_uk; Type: INDEX; Schema: public; Owner: -
@@ -347,11 +429,11 @@ ALTER TABLE ONLY public.pagamentos
 
 
 --
--- Name: pedidos pedidos_clientes_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+-- Name: pedidos pedidos_pessoas_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
 --
 
 ALTER TABLE ONLY public.pedidos
-    ADD CONSTRAINT pedidos_clientes_fk FOREIGN KEY (id_clientes) REFERENCES public.clientes(id_clientes);
+    ADD CONSTRAINT pedidos_pessoas_fk FOREIGN KEY (id_pessoas) REFERENCES public.pessoas(id_pessoas);
 
 
 --
@@ -369,6 +451,26 @@ ALTER TABLE ONLY public.pedidos_itens
 ALTER TABLE ONLY public.pedidos_itens
     ADD CONSTRAINT pedidos_itens_produtos_fk FOREIGN KEY (id_produtos) REFERENCES public.produtos(id_produtos);
 
+--
+-- Name: compras compras_pessoas_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.compras
+    ADD CONSTRAINT compras_pessoas_fk FOREIGN KEY (id_pessoas) REFERENCES public.pessoas(id_pessoas);
+
+--
+-- Name: compras_itens compras_itens_compras_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.compras_itens
+    ADD CONSTRAINT compras_itens_compras_fk FOREIGN KEY (id_compras) REFERENCES public.compras(id_compras);
+
+--
+-- Name: compras_itens compras_itens_produtos_fk; Type: FK CONSTRAINT; Schema: public; Owner: -
+--
+
+ALTER TABLE ONLY public.compras_itens
+    ADD CONSTRAINT compras_itens_produtos_fk FOREIGN KEY (id_produtos) REFERENCES public.produtos(id_produtos);
 
 --
 -- Name: movimentosprodutos; Type: TABLE; Schema: public; Owner: -
@@ -381,12 +483,15 @@ CREATE TABLE public.movimentosprodutos (
 	tipo varchar(1) NOT NULL,
 	data_movimento timestamptz DEFAULT now() NOT NULL,
 	id_pedidos_itens int8 NULL,
+    id_compras_itens int8 NULL,
 	CONSTRAINT movimentosprodutos_pk PRIMARY KEY (id_movimentoprodutos),
 	CONSTRAINT movimentosprodutos_produtos_fk FOREIGN KEY (id_produtos) REFERENCES public.produtos(id_produtos),
-	CONSTRAINT movimentosprodutos_pedidos_itens_fk FOREIGN KEY (id_pedidos_itens) REFERENCES public.pedidos_itens(id_pedidos_itens)
+	CONSTRAINT movimentosprodutos_pedidos_itens_fk FOREIGN KEY (id_pedidos_itens) REFERENCES public.pedidos_itens(id_pedidos_itens),
+    CONSTRAINT movimentosprodutos_compras_itens_fk FOREIGN KEY (id_compras_itens) REFERENCES public.compras_itens(id_compras_itens)
 );
 CREATE INDEX movimentosprodutos_produto_data_idx ON public.movimentosprodutos (id_produtos,data_movimento);
 CREATE INDEX movimentosprodutos_pedidos_itens_idx ON public.movimentosprodutos (id_pedidos_itens);
+CREATE INDEX movimentosprodutos_compras_itens_idx ON public.movimentosprodutos (id_compras_itens);
 
 
 --
