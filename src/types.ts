@@ -12,7 +12,7 @@ export interface ProductData {
     descricao: string;
     preco: number;
     estoque: number;
-};
+}
 
 export type PurchaseItem = {
     idProduto: number;
@@ -27,3 +27,14 @@ export type NewPurchase = {
 
 export type Purchase = NewPurchase & { id: number; data: Date };
 
+export type tpOrderStatus = 'Entregue' | 'Pendente' | 'Cancelado';
+
+export interface OrderItem {
+    idProduto: number;
+    quantidade: number;
+}
+
+export interface NewOrder {
+    idPessoa: number;
+    itens: OrderItem[];
+}
