@@ -31,8 +31,16 @@ async function registerEntry(connection: PoolClient, idProduct: number, quantity
     }
 }
 
-async function registerProductMovement(connection: PoolClient, idProduct: number, quantity: number, _type: tpMovement, idItemOrigin?: number): Promise<number | undefined> {
+async function registerProductMovement(connection: PoolClient, idProduct: number, quantity: number, _type: tpMovement, idPurchaseItem?: number, idOrderItem?: number): Promise<number | undefined> {
     try {
+
+        if ((idOrderItem !== undefined) && (idPurchaseItem !== undefined)) {
+            throw new ValidationError(`Não é permitido informar o item de pedido e o item de compra ao mesmo tempo`, "origem");
+        }
+
+        if (!idOrderItem && !idPurchaseItem) {
+            throw new ValidationError(`É necessário informar o item de pedido ou o item de compra`, "origem");
+        }
 
         const product = await findProductById(idProduct);
 
@@ -60,8 +68,8 @@ async function registerProductMovement(connection: PoolClient, idProduct: number
                 idProduct,
                 quantity,
                 _type,
-                _type === 'S' ? idItemOrigin ?? null : null,
-                _type === 'E' ? idItemOrigin ?? null : null
+                idOrderItem,
+                idPurchaseItem
             ]);
 
         if (result.rows.length === 0) {
@@ -90,7 +98,7 @@ export function validateQuantity(quantity: number, descricao: string): void {
     }
 }
 
-export async function registerEntryMovement(connection: PoolClient, idProduct: number, quantity: number, idItemsPurchases?: number): Promise<number | undefined> {
+export async function registerEntryMovement(connection: PoolClient, idProduct: number, quantity: number, idItemPurchase?: number): Promise<number | undefined> {
     const product = await findProductById(idProduct);
 
     if (!product) {
@@ -100,7 +108,7 @@ export async function registerEntryMovement(connection: PoolClient, idProduct: n
     validateQuantity(quantity, product.descricao);
     
     try {
-        const idMovement = await registerProductMovement(connection, idProduct, quantity, 'E', idItemsPurchases);
+        const idMovement = await registerProductMovement(connection, idProduct, quantity, 'E', idItemPurchase, undefined);
 
         return idMovement;
 
@@ -109,7 +117,7 @@ export async function registerEntryMovement(connection: PoolClient, idProduct: n
     } 
 }
 
-export async function registerExitMovement(connection: PoolClient, idProduct: number, quantity: number, idItemsOrder?: number): Promise<number | undefined> {
+export async function registerExitMovement(connection: PoolClient, idProduct: number, quantity: number, idItemOrder?: number): Promise<number | undefined> {
     const product = await findProductById(idProduct);
 
     if (!product) {
@@ -119,7 +127,26 @@ export async function registerExitMovement(connection: PoolClient, idProduct: nu
     validateQuantity(quantity, product.descricao);
 
     try {
-        const idMovement = await registerProductMovement(connection, idProduct, quantity, 'S', idItemsOrder);
+        const idMovement = await registerProductMovement(connection, idProduct, quantity, 'S', undefined, idItemOrder);
+
+        return idMovement;
+
+    } catch (error) {        
+        throw translateError(error);
+    }
+}
+
+export async function registerReversalMovement(connection: PoolClient, idProduct: number, quantity: number, idOrderItem: number): Promise<number | undefined> {
+    const product = await findProductById(idProduct);
+
+    if (!product) {
+        throw new ValidationError(`Produto não encontrado: "${idProduct}"`, "idProduto");
+    }
+
+    validateQuantity(quantity, product.descricao);
+   
+    try {
+        const idMovement = await registerProductMovement(connection, idProduct, quantity, 'E', undefined, idOrderItem);
 
         return idMovement;
 
