@@ -3,7 +3,7 @@ import { translateError, ValidationError } from "./errors";
 import { registerEntryMovement, validateQuantity } from "./inventory";
 import { findPersonById } from "./people";
 import { findProductById, validatePrice } from "./products";
-import { NewPurchase } from "./types";
+import { NewPurchase, PurchaseItem } from "./types";
 
 export async function validatePurchase(purchase: NewPurchase): Promise<void> {
     if (!await findPersonById(purchase.idPessoa)) {
@@ -66,4 +66,13 @@ export async function createPurchase(purchase: NewPurchase): Promise<number> {
     } catch (error) {
         throw translateError(error);
     }
+}
+
+export function createItemPurchase(idProduct: number, quantity: number, unitaryPrice: number): PurchaseItem {
+    const itemPurchase: PurchaseItem = {
+        idProduto: idProduct,
+        quantidade: quantity,
+        precoUnitario: unitaryPrice
+    };
+    return itemPurchase;
 }
