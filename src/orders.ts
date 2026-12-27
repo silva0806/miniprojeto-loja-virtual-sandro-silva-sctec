@@ -1,9 +1,9 @@
 import { withTransaction } from "./database";
 import { translateError, ValidationError } from "./errors";
-import { registerExitMovement, validateQuantity } from "./inventory";
+import { registerExitMovement, registerReversalMovement, validateQuantity } from "./inventory";
 import { findPersonById } from "./people";
 import { findProductById } from "./products";
-import { NewOrder } from "./types";
+import { NewOrder, tpOrderStatus } from "./types";
 
 export async function validateOrder(order: NewOrder): Promise<void> {
     if (!await findPersonById(order.idPessoa)) {
@@ -45,7 +45,7 @@ export async function createOrder(order: NewOrder): Promise<number> {
 
             for (const item of order.itens) {
 
-                const queryProduct = await c.query<{preco: string}>(
+                const queryProduct = await c.query<{ preco: string }>(
                     `select preco from produtos where id_produtos = $1`, [item.idProduto]
                 );
 
@@ -69,6 +69,60 @@ export async function createOrder(order: NewOrder): Promise<number> {
 
             return idOrder;
         });
+    } catch (error) {
+        throw translateError(error);
+    }
+}
+
+export async function cancelOrder(idOrder: number): Promise<void> {
+    const canceled: tpOrderStatus = 'Cancelado';
+    try {
+        await withTransaction(async (c) => {
+            const order = await c.query<{ id: number, status: string }>(
+                `select id_pedidos::integer as id, status
+                from pedidos
+                where id_pedidos = $1
+                for update`,
+                [idOrder]
+            );
+            if (!order.rows[0]) {
+                throw new ValidationError('Não foi possível cancelar. Pedido não encontrado: ' + idOrder);
+            }
+
+            if (order.rows[0].status === canceled) {
+                throw new ValidationError('Não foi possível cancelar. Pedido já cancelado: ' + idOrder);
+            }
+
+            const orderItems = await c.query<{ idOrderItems: number, idProduct: number, quantity: number }>(
+                `select id_pedidos_itens::integer as "idOrderItems"
+                , id_produtos::integer as "idProduct"
+                , quantidade::float8 as "quantity"
+                from pedidos_itens
+                where id_pedidos = $1`,
+                [idOrder]
+            );
+
+            if (!orderItems.rows[0]) {
+                throw new ValidationError('Não foi possível cancelar. Nenhum item encontrado para pedido: ' + idOrder);
+            }
+
+            for (const item of orderItems.rows) {
+                await registerReversalMovement(c, item.idProduct, item.quantity, item.idOrderItems);
+            }
+
+            const canceledOrder = await c.query<{ status: string }>(
+                `update pedidos set status = $1
+                where id_pedidos = $2
+                RETURNING status`,
+                [canceled, idOrder]
+            );
+
+            if (!canceledOrder.rows[0]) {
+                throw new ValidationError('Não foi possível cancelar. Pedido não encontrado: ' + idOrder);
+            }
+
+        });
+        
     } catch (error) {
         throw translateError(error);
     }
