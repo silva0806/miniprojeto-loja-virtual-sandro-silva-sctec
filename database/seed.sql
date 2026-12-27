@@ -460,7 +460,7 @@ ORDER BY pe.data, pr.id_produtos;
 
 -- Pagamentos (no máximo um por pedido; valor = soma dos itens).
 -- 12 pedidos Pendente, os mais recentes, ficam sem pagamento (pendentes de pagamento).
-INSERT INTO public.pagamentos (id_pedidos, date, forma, valor)
+INSERT INTO public.pagamentos (id_pedidos, data, forma, valor)
 SELECT pe.id_pedidos, v.data_pagamento::date, v.forma, v.valor
 FROM (VALUES
     ('93811247602', '2026-06-01 08:01:13-03', '2026-06-01', 'Cartão de Débito', 613.84),
@@ -790,12 +790,12 @@ COMMIT;
 -- SELECT forma, COUNT(*), SUM(valor) FROM public.pagamentos GROUP BY forma ORDER BY forma;
 --
 -- Pagamentos divergentes (esperado: nenhuma linha)
--- SELECT pe.id_pedidos, t.total, pg.valor, pe.data, pg.date
+-- SELECT pe.id_pedidos, t.total, pg.valor, pe.data, pg.data
 -- FROM public.pedidos pe
 -- JOIN (SELECT id_pedidos, SUM(quantidade * preco_unitario) AS total
 --       FROM public.pedidos_itens GROUP BY id_pedidos) t ON t.id_pedidos = pe.id_pedidos
 -- LEFT JOIN public.pagamentos pg ON pg.id_pedidos = pe.id_pedidos
--- WHERE pg.id_pedidos IS NOT NULL AND (pg.valor <> t.total OR pg.date < pe.data::date);
+-- WHERE pg.id_pedidos IS NOT NULL AND (pg.valor <> t.total OR pg.data < pe.data::date);
 --
 -- Pedidos Pendente sem pagamento (esperado: 12 linhas)
 -- SELECT pe.id_pedidos, pe.data FROM public.pedidos pe

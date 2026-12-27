@@ -96,7 +96,7 @@ ALTER TABLE public.produtos ALTER COLUMN id_produtos ADD GENERATED ALWAYS AS IDE
 CREATE TABLE public.pagamentos (
     id_pagamentos bigint NOT NULL,
     id_pedidos bigint NOT NULL,
-    date date NOT NULL,
+    data date NOT NULL,
     forma character varying(50) NOT NULL,
     valor numeric(18,2) NOT NULL
 );
