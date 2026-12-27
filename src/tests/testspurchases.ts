@@ -3,7 +3,7 @@ import { LineCharacter } from "../constants";
 import { pool } from "../database";
 import { findPersonByDocument } from "../people";
 import { createProduct, findProductById, Product } from "../products";
-import { createPurchase } from "../purchases";
+import { createItemPurchase, createPurchase } from "../purchases";
 import { NewPurchase, PurchaseItem } from "../types";
 import { showError } from "../errors";
 
@@ -105,17 +105,8 @@ export async function testPurchases() {
 
         const fornecedor = await findPersonByDocument('12345678000100');
 
-        const itemPurchase1: PurchaseItem = {
-            idProduto: newProductId1,
-            quantidade: 10,
-            precoUnitario: 2.85
-        };
-
-        const itemPurchase2: PurchaseItem = {
-            idProduto: newProductId2,
-            quantidade: 5,
-            precoUnitario: 5.28
-        };
+        const itemPurchase1 = createItemPurchase(newProductId1, 10, 2.85);
+        const itemPurchase2 = createItemPurchase(newProductId2, 5, 5.28);
 
         if (!fornecedor) {
             throw new Error('Fornecedor de teste não encontrado no seed');

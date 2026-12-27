@@ -2,6 +2,7 @@ import { LineCharacter } from './constants';
 import { pool } from './database';
 import { showError } from './errors';
 import { testMovement } from './tests/testsmovement';
+import { testOrders } from './tests/testsorders';
 import { testPeople } from './tests/testspeople';
 import { testProducts } from './tests/testsproducts';
 import { testPurchases } from './tests/testspurchases';
@@ -30,6 +31,8 @@ async function main() {
     await testMovement();
 
     await testPurchases();
+
+    await testOrders();
 }
 
 main().catch(console.error);
