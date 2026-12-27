@@ -3,15 +3,15 @@ import { translateError, ValidationError } from "./errors";
 import { registerEntryMovement, validateQuantity } from "./inventory";
 import { findPersonById } from "./people";
 import { findProductById, validatePrice } from "./products";
-import { NewPurchase } from "./types";
+import { NewPurchase, PurchaseItem } from "./types";
 
-export async function validatePurchase(purchase: NewPurchase) {
+export async function validatePurchase(purchase: NewPurchase): Promise<void> {
     if (!await findPersonById(purchase.idPessoa)) {
-        throw new ValidationError(`Fornecedor não encontrado: ${purchase.idPessoa}`);
+        throw new ValidationError(`Fornecedor não encontrado: ${purchase.idPessoa}`, "idPessoa");
     }
 
-    if (purchase.itens.length < 1) {
-        throw new ValidationError(`Nenhum item lançado`);
+    if (!purchase.itens || purchase.itens.length < 1) {
+        throw new ValidationError(`Nenhum item lançado`, "itens");
     }
 
     for (const item of purchase.itens) {
@@ -19,7 +19,7 @@ export async function validatePurchase(purchase: NewPurchase) {
         const product = await findProductById(item.idProduto);
 
         if (!product) {
-            throw new ValidationError(`Produto não encontrado: ${item.idProduto}`);
+            throw new ValidationError(`Produto não encontrado: ${item.idProduto}`, "idProduto");
         }
 
         validateQuantity(item.quantidade, product.descricao);
@@ -66,4 +66,13 @@ export async function createPurchase(purchase: NewPurchase): Promise<number> {
     } catch (error) {
         throw translateError(error);
     }
+}
+
+export function createItemPurchase(idProduct: number, quantity: number, unitaryPrice: number): PurchaseItem {
+    const itemPurchase: PurchaseItem = {
+        idProduto: idProduct,
+        quantidade: quantity,
+        precoUnitario: unitaryPrice
+    };
+    return itemPurchase;
 }
