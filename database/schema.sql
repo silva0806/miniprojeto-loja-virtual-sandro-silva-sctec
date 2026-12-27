@@ -368,10 +368,10 @@ CREATE INDEX pessoas_nome_idx ON public.pessoas USING btree (nome);
 
 
 --
--- Name: pagamentos_id_pedidos_idx; Type: INDEX; Schema: public; Owner: -
+-- Name: pagamentos_id_pedidos_uk; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX pagamentos_id_pedidos_idx ON public.pagamentos USING btree (id_pedidos);
+CREATE UNIQUE INDEX pagamentos_id_pedidos_uk ON public.pagamentos USING btree (id_pedidos);
 
 
 --

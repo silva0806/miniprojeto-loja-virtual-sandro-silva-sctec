@@ -16,7 +16,7 @@
 -- e os e-mails usam o domínio reservado example.com.
 --
 -- Conteúdo: 25 pessoas (20 clientes e 5 fornecedores), 50 produtos, 100 pedidos,
--- 230 itens, 100 pagamentos, 41 compras com 63 itens, 63 entradas
+-- 230 itens, 88 pagamentos, 41 compras com 63 itens, 63 entradas
 -- (origem: itens de compra) e 206 saídas de estoque (origem: itens de pedido).
 -- =====================================================================
 
@@ -458,7 +458,8 @@ JOIN public.pedidos pe ON pe.id_pessoas = c.id_pessoas AND pe.data = v.data::tim
 JOIN public.produtos pr ON pr.descricao = v.descricao
 ORDER BY pe.data, pr.id_produtos;
 
--- Pagamentos (um por pedido; valor = soma dos itens)
+-- Pagamentos (no máximo um por pedido; valor = soma dos itens).
+-- 12 pedidos Pendente, os mais recentes, ficam sem pagamento (pendentes de pagamento).
 INSERT INTO public.pagamentos (id_pedidos, date, forma, valor)
 SELECT pe.id_pedidos, v.data_pagamento::date, v.forma, v.valor
 FROM (VALUES
@@ -547,21 +548,9 @@ FROM (VALUES
     ('16008992775', '2026-10-27 18:06:43-03', '2026-10-27', 'PIX', 730.54),
     ('24319532898', '2026-10-29 19:11:08-03', '2026-10-29', 'Cartão de Crédito', 4277.90),
     ('93811247602', '2026-10-30 08:49:10-03', '2026-10-31', 'Boleto', 4087.90),
-    ('15883406272', '2026-11-01 09:59:20-03', '2026-11-02', 'Boleto', 689.50),
     ('67740017503', '2026-11-03 10:56:49-03', '2026-11-03', 'PIX', 149.70),
-    ('16008992775', '2026-11-05 11:24:40-03', '2026-11-05', 'Cartão de Débito', 489.70),
-    ('06326865536', '2026-11-07 12:34:13-03', '2026-11-07', 'Cartão de Crédito', 1998.80),
-    ('06326865536', '2026-11-08 13:35:52-03', '2026-11-08', 'Cartão de Débito', 188.29),
-    ('13875482802', '2026-11-10 14:54:38-03', '2026-11-10', 'PIX', 3798.80),
-    ('47234100079', '2026-11-12 15:38:44-03', '2026-11-15', 'Boleto', 559.80),
-    ('13875482802', '2026-11-14 16:44:15-03', '2026-11-14', 'Cartão de Débito', 427.04),
-    ('44105328124', '2026-11-16 17:24:16-03', '2026-11-16', 'Cartão de Débito', 768.80),
     ('24319532898', '2026-11-17 18:50:55-03', '2026-11-17', 'Cartão de Débito', 135.19),
-    ('95392108790', '2026-11-19 19:39:16-03', '2026-11-19', 'PIX', 399.70),
-    ('93437066932', '2026-11-21 08:57:58-03', '2026-11-21', 'Cartão de Débito', 2578.80),
-    ('95392108790', '2026-11-23 09:46:23-03', '2026-11-24', 'Boleto', 639.70),
-    ('65881277078', '2026-11-25 10:42:36-03', '2026-11-25', 'Cartão de Débito', 139.90),
-    ('13875482802', '2026-11-27 11:19:35-03', '2026-11-27', 'Cartão de Crédito', 399.30)
+    ('95392108790', '2026-11-23 09:46:23-03', '2026-11-24', 'Boleto', 639.70)
 ) AS v (documento, data, data_pagamento, forma, valor)
 JOIN public.pessoas c ON c.documento = v.documento
 JOIN public.pedidos pe ON pe.id_pessoas = c.id_pessoas AND pe.data = v.data::timestamptz
@@ -786,7 +775,7 @@ COMMIT;
 -- Consultas de conferência (descomente para executar).
 -- Os valores esperados consideram um banco que só contém esta carga.
 -- =====================================================================
--- Contagens esperadas: 25, 50, 100, 230, 100, 41, 63, 269
+-- Contagens esperadas: 25, 50, 100, 230, 88, 41, 63, 269
 -- SELECT (SELECT COUNT(*) FROM public.pessoas) AS pessoas,
 --        (SELECT COUNT(*) FROM public.produtos) AS produtos,
 --        (SELECT COUNT(*) FROM public.pedidos) AS pedidos,
@@ -800,13 +789,18 @@ COMMIT;
 -- SELECT status, COUNT(*) FROM public.pedidos GROUP BY status ORDER BY status;
 -- SELECT forma, COUNT(*), SUM(valor) FROM public.pagamentos GROUP BY forma ORDER BY forma;
 --
--- Pagamentos divergentes ou ausentes (esperado: nenhuma linha)
+-- Pagamentos divergentes (esperado: nenhuma linha)
 -- SELECT pe.id_pedidos, t.total, pg.valor, pe.data, pg.date
 -- FROM public.pedidos pe
 -- JOIN (SELECT id_pedidos, SUM(quantidade * preco_unitario) AS total
 --       FROM public.pedidos_itens GROUP BY id_pedidos) t ON t.id_pedidos = pe.id_pedidos
 -- LEFT JOIN public.pagamentos pg ON pg.id_pedidos = pe.id_pedidos
--- WHERE pg.valor IS DISTINCT FROM t.total OR pg.date < pe.data::date;
+-- WHERE pg.id_pedidos IS NOT NULL AND (pg.valor <> t.total OR pg.date < pe.data::date);
+--
+-- Pedidos Pendente sem pagamento (esperado: 12 linhas)
+-- SELECT pe.id_pedidos, pe.data FROM public.pedidos pe
+-- LEFT JOIN public.pagamentos pg ON pg.id_pedidos = pe.id_pedidos
+-- WHERE pe.status = 'Pendente' AND pg.id_pedidos IS NULL ORDER BY pe.data;
 --
 -- Estoque divergente dos movimentos ou negativo (esperado: nenhuma linha)
 -- SELECT p.id_produtos, p.descricao, p.estoque, COALESCE(m.saldo, 0) AS saldo
