@@ -2,7 +2,7 @@ import { PoolClient } from "pg";
 import { pool } from "../database";
 import { LineCharacter } from "../constants";
 import { createProduct, findProductById, Product, updateProduct } from "../products";
-import { createOrder } from "../orders";
+import { cancelOrder, createOrder } from "../orders";
 import { showError, ValidationError } from "../errors";
 import { NewOrder, NewPurchase, OrderItem, PurchaseItem, tpOrderStatus } from "../types";
 import { findPersonByDocument } from "../people";
@@ -22,6 +22,44 @@ async function countOrder(): Promise<number | undefined> {
     } finally {
         connection?.release();
     }
+}
+
+async function getOrderStatus(idOrder: number): Promise<string | undefined> {
+    let connection: PoolClient | undefined;
+
+    try {
+        connection = await pool.connect();
+        const result = await connection.query<{ status: string }>(
+            `select status 
+            from pedidos
+            where id_pedidos = $1`,
+            [idOrder]
+        );
+
+        return result.rows[0]?.status;
+    } finally {
+        connection?.release();
+    }
+}
+
+async function countMovement(idOrder: number): Promise<number | undefined> {
+    let connection: PoolClient | undefined;
+    try {
+        connection = await pool.connect();
+
+        const result = await connection.query<{ movementQtd: number }>(
+            `select count(mp.id_pedidos_itens)::integer as "movementQtd"
+                from pedidos_itens pi1
+                join movimentosprodutos mp on mp.id_pedidos_itens = pi1.id_pedidos_itens
+                where pi1.id_pedidos = $1`,
+            [idOrder]);
+
+        return result.rows[0]?.movementQtd;
+
+    } finally {
+        connection?.release();
+    }
+
 }
 
 async function testRefusedOrder(title: string, order: NewOrder, expectedMessage?: string) {
@@ -66,7 +104,67 @@ async function testRefusedOrder(title: string, order: NewOrder, expectedMessage?
         : `Falhou: ${title}`);
 }
 
+async function testRefusedCancel(title: string, idOrder: number, productIds: number[], expectedMessage?: string) {
+    
+    console.log(LineCharacter);
+    console.log(title);
+    console.log(LineCharacter);
+
+    const movementQtdBefore = await countMovement(idOrder);
+
+    let productsBefore: Product[] = [];
+
+    for (const item of productIds) {
+        const product = await findProductById(item);
+        if (product) {
+            productsBefore.push(product);
+        }
+    }
+
+    const orderStatusBefore = await getOrderStatus(idOrder);
+
+    let refused = false;
+
+    try {
+        await cancelOrder(idOrder);
+    } catch (error) {
+        showError(error, 'Erro no cancelamento');
+
+        // só é recusa do pedido se for erro de negócio (ValidationError) e,
+        // quando informada, com a mensagem esperada; erro de banco/infra não conta
+        if (error instanceof ValidationError) {
+            refused = !expectedMessage || error.message.includes(expectedMessage);
+        }
+    }
+
+    const orderStatusCanceled = await getOrderStatus(idOrder);
+
+    const movementQtdAfter = await countMovement(idOrder);
+
+    let productsStockOk = true;
+    for (const item of productsBefore) {
+        const product = await findProductById(item.id);
+        if (product?.estoque !== item.estoque) {
+            productsStockOk = false;
+        }
+    }
+
+    console.log(LineCharacter);
+    console.log(`Validando cancelamento do pedido: ${idOrder}`);
+    if (orderStatusCanceled === orderStatusBefore
+        && refused
+        && movementQtdAfter === movementQtdBefore
+        && productsStockOk
+    ) {
+        console.log(`Ok: ${title}`);
+    } else {
+        console.log(`Falhou: ${title}`);
+    }
+    console.log(LineCharacter);
+}
+
 export async function testOrders() {
+    const canceled: tpOrderStatus = 'Cancelado';
 
     let idOrder: number | undefined;
     let newProductId1: number | undefined;
@@ -266,6 +364,97 @@ export async function testOrders() {
         console.log(LineCharacter);
         console.log(`Total de pedidos ${countOrderExists}`);
         console.log(LineCharacter);
+
+        console.log(LineCharacter);
+        console.log(`Teste de cancelamento de pedidos`);
+        console.log(LineCharacter);
+        console.log(LineCharacter);
+        console.log(`Teste de cancelamento de pedido NÃO CANCELADO`);
+        console.log(LineCharacter);
+        await cancelOrder(idOrder);
+
+        console.log(LineCharacter);
+        const statusOrder = await getOrderStatus(idOrder);
+        if (statusOrder === canceled) {
+            console.log(`Cancelamento Ok`);
+        } else {
+            console.log(`Cancelamento Falhou`);
+        }
+        console.log(LineCharacter);
+
+
+        try {
+            connection = await pool.connect();
+
+            const movement = await connection.query<{ movementQtd: number, tpMovement: string }>(
+                `select mp.tipo as "tpMovement", count(mp.id_pedidos_itens)::integer as "movementQtd"
+                from pedidos_itens pi1
+                join movimentosprodutos mp on mp.id_pedidos_itens = pi1.id_pedidos_itens
+                where pi1.id_pedidos = $1
+                group by mp.tipo`,
+                [idOrder]);
+
+            let reversalQtd = 0;
+            let exitQtd = 0;
+
+            for (const item of movement.rows) {
+                if (item.tpMovement === 'S') {
+                    exitQtd += item.movementQtd;
+                }
+                if (item.tpMovement === 'E') {
+                    reversalQtd += item.movementQtd;
+                }
+            }
+
+            console.log(LineCharacter);
+            console.log(`Validando movimentos do pedido`);
+            console.log(LineCharacter);
+            console.log(`Validando se o pedido: ${idOrder} foi cancelado`);
+            if (reversalQtd === 2 && exitQtd === 2) {
+                console.log(`Movimento Ok`);
+            } else {
+                console.log(`Movimento Falhou`);
+            }
+            console.log(LineCharacter);
+        } finally {
+            connection?.release();
+        }
+
+        product = await findProductById(newProductId1);
+        if (product) {
+            console.log(LineCharacter);
+            console.log(`ID: ${product.id}, Descrição: ${product.descricao}, Preço: ${product.preco.toFixed(2)}, Estoque: ${product.estoque.toFixed(4)}`);
+            if (product.estoque === 100) {
+                console.log(`Ok`);
+            } else {
+                console.log(`Falhou`);
+            }
+            console.log(LineCharacter);
+        }
+
+        product = await findProductById(newProductId2);
+        if (product) {
+            console.log(LineCharacter);
+            console.log(`ID: ${product.id}, Descrição: ${product.descricao}, Preço: ${product.preco.toFixed(2)}, Estoque: ${product.estoque.toFixed(4)}`);
+            if (product.estoque === 100) {
+                console.log(`Ok`);
+            } else {
+                console.log(`Falhou`);
+            }
+            console.log(LineCharacter);
+        }
+
+        await testRefusedCancel(`Teste de cancelamento de pedido CANCELADO`,
+            idOrder,
+            [newProductId1, newProductId2],
+            `Pedido já cancelado`
+        );
+
+        await testRefusedCancel(`Teste de cancelamento de pedido INEXISTENTE`,
+            999999,
+            [newProductId1, newProductId2],
+            `Pedido não encontrado`
+        );
 
         const orderUnknowPerson: NewOrder = structuredClone(order);
         orderUnknowPerson.idPessoa = 999999;
