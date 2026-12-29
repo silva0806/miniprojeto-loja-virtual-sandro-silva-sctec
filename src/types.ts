@@ -1,5 +1,7 @@
 export type tpMovement = 'E' | 'S';
 
+export type tpPaymentMethod = 'Boleto' | 'Cartão de Débito' | 'Cartão de Crédito' | 'PIX';
+
 export type Person = {
     id: number;
     nome: string;
@@ -37,4 +39,10 @@ export interface OrderItem {
 export interface NewOrder {
     idPessoa: number;
     itens: OrderItem[];
+}
+
+export interface NewPayment {
+    idPedido: number;
+    forma: string;
+    valor: number;
 }
