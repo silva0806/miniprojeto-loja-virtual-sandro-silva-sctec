@@ -3,6 +3,7 @@ import { pool } from './database';
 import { showError } from './errors';
 import { testMovement } from './tests/testsmovement';
 import { testOrders } from './tests/testsorders';
+import { testPayments } from './tests/testspayments';
 import { testPeople } from './tests/testspeople';
 import { testProducts } from './tests/testsproducts';
 import { testPurchases } from './tests/testspurchases';
@@ -33,6 +34,8 @@ async function main() {
     await testPurchases();
 
     await testOrders();
+
+    await testPayments();
 }
 
 main().catch(console.error);
