@@ -96,7 +96,7 @@ ALTER TABLE public.produtos ALTER COLUMN id_produtos ADD GENERATED ALWAYS AS IDE
 CREATE TABLE public.pagamentos (
     id_pagamentos bigint NOT NULL,
     id_pedidos bigint NOT NULL,
-    date date NOT NULL,
+    data date NOT NULL,
     forma character varying(50) NOT NULL,
     valor numeric(18,2) NOT NULL
 );
@@ -368,10 +368,10 @@ CREATE INDEX pessoas_nome_idx ON public.pessoas USING btree (nome);
 
 
 --
--- Name: pagamentos_id_pedidos_idx; Type: INDEX; Schema: public; Owner: -
+-- Name: pagamentos_id_pedidos_uk; Type: INDEX; Schema: public; Owner: -
 --
 
-CREATE INDEX pagamentos_id_pedidos_idx ON public.pagamentos USING btree (id_pedidos);
+CREATE UNIQUE INDEX pagamentos_id_pedidos_uk ON public.pagamentos USING btree (id_pedidos);
 
 
 --
