@@ -1,5 +1,6 @@
 import { LineCharacter } from './constants';
 import { pool } from './database';
+import { runDemonstration } from './demonstration';
 import { showError } from './errors';
 import { testMovement } from './tests/testsmovement';
 import { testOrders } from './tests/testsorders';
@@ -24,18 +25,8 @@ async function connectToDatabase() {
 async function main() {
 
     await connectToDatabase();
-
-    await testPeople();
-
-    await testProducts();
-
-    await testMovement();
-
-    await testPurchases();
-
-    await testOrders();
-
-    await testPayments();
+    
+    await runDemonstration();
 }
 
 main().catch(console.error);
