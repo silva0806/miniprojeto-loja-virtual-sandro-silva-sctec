@@ -1,9 +1,10 @@
-import { withTransaction } from "./database";
+import { PoolClient } from "pg";
+import { pool, withTransaction } from "./database";
 import { translateError, ValidationError } from "./errors";
 import { registerExitMovement, registerReversalMovement, validateQuantity } from "./inventory";
 import { findPersonById } from "./people";
 import { findProductById } from "./products";
-import { NewOrder, tpOrderStatus } from "./types";
+import { NewOrder, OrderItemsList, OrderList, tpOrderStatus } from "./types";
 
 export async function validateOrder(order: NewOrder): Promise<void> {
     if (!await findPersonById(order.idPessoa)) {
@@ -122,8 +123,69 @@ export async function cancelOrder(idOrder: number): Promise<void> {
             }
 
         });
-        
+
     } catch (error) {
         throw translateError(error);
+    }
+}
+
+
+export async function listOrders(limit?: number): Promise<OrderList[]> {
+    if (limit !== undefined && (!Number.isInteger(limit) || limit <= 0)) {
+        throw new ValidationError('Limite inválido: ' + limit, 'limit');
+    }
+
+    let connection: PoolClient | undefined;
+    const queryOrders =
+        `select pe.id_pedidos::integer as id, p.nome, pe.data, pe.status
+         from pedidos pe
+         inner join pessoas p on p.id_pessoas = pe.id_pessoas
+         order by pe.data desc, pe.id_pedidos desc
+         limit $1`;
+
+    const queryOrderItems =
+        `select pi.id_pedidos::integer as "idPedido",
+         pi.id_produtos::integer as "idProduto",
+         pr.descricao,
+         pi.quantidade::float8 as quantidade,
+         pi.preco_unitario::float8 as "precoUnitario",
+         (pi.quantidade * pi.preco_unitario)::float8 as valor
+         from pedidos_itens pi
+         inner join produtos pr on pr.id_produtos = pi.id_produtos
+         where pi.id_pedidos = any($1)
+         order by pi.id_pedidos_itens`;
+
+    try {
+        connection = await pool.connect();
+        const orders = await connection.query<{ id: number, nome: string, data: Date, status: tpOrderStatus }>(
+            queryOrders, [limit ?? null]
+        );
+
+        if (orders.rows.length === 0) {
+            return [];
+        }
+
+        const orderItems = await connection.query<OrderItemsList & { idPedido: number }>(
+            queryOrderItems, [orders.rows.map(order => order.id)]
+        );
+
+        const itemsByOrder = new Map<number, OrderItemsList[]>();
+        for (const row of orderItems.rows) {
+            const { idPedido, ...item } = row;
+            const items = itemsByOrder.get(idPedido) ?? [];
+            items.push(item);
+            itemsByOrder.set(idPedido, items);
+        }
+
+        return orders.rows.map(order => {
+            const itens = itemsByOrder.get(order.id) ?? [];
+            const totalCents = itens.reduce((sum, item) => sum + Math.round(item.valor * 100), 0);
+            return { ...order, itens, valor: totalCents / 100 };
+        });
+
+    } catch (error) {
+        throw translateError(error);
+    } finally {
+        connection?.release();
     }
 }
