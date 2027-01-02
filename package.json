@@ -2,10 +2,12 @@
   "name": "miniprojeto-loja-virtual-sandro-silva-sctec",
   "version": "1.0.0",
   "description": "Miniprojeto de uma loja virtual com cadastro de cliente, cadastro de produtos, controle de estoque, pedidos e pagamentos",
-  "main": "index.js",
+  "main": "dist/main.js",
   "scripts": {
     "dev": "tsx watch src/main.ts",
-    "test": "echo \"Error: no test specified\" && exit 1"
+    "build": "tsc",
+    "start": "node dist/main.js",
+    "test": "tsx src/tests/runall.ts"
   },
   "repository": {
     "type": "git",

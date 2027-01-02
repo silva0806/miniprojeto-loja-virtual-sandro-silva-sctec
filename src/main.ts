@@ -23,4 +23,4 @@ async function main() {
     await runDemonstration();
 }
 
-main().catch(console.error);
+main().catch(console.error).finally(() => pool.end());
