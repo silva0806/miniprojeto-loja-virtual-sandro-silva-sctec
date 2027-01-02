@@ -16,6 +16,27 @@ export interface ProductData {
     estoque: number;
 }
 
+export interface SumOrderRow {
+    id: number;
+    nome: string;
+    pedidos: number;
+    valor: number;
+}
+
+export interface SoldProductRow {
+    id: number;
+    descricao: string;
+    quantidade: number;
+}
+
+export interface PendingPaymentRow {
+    id: number;
+    nome: string;
+    data: Date;
+    status: tpOrderStatus;
+    valor: number;
+}
+
 export type PurchaseItem = {
     idProduto: number;
     quantidade: number;
@@ -44,5 +65,20 @@ export interface NewOrder {
 export interface NewPayment {
     idPedido: number;
     forma: string;
+    valor: number;
+}
+
+export interface OrderItemsList extends OrderItem {
+    descricao: string;
+    precoUnitario: number;
+    valor: number;
+}
+
+export interface OrderList {
+    id: number;
+    nome: string;
+    data: Date;
+    status: tpOrderStatus;
+    itens: OrderItemsList[];
     valor: number;
 }
