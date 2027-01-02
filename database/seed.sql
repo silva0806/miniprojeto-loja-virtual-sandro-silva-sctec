@@ -15,7 +15,7 @@
 -- Todos os dados são fictícios. Os documentos têm dígito verificador inválido
 -- e os e-mails usam o domínio reservado example.com.
 --
--- Conteúdo: 25 pessoas (20 clientes e 5 fornecedores), 50 produtos, 100 pedidos,
+-- Conteúdo: 25 pessoas (20 clientes e 5 fornecedores), 51 produtos, 100 pedidos,
 -- 230 itens, 88 pagamentos, 41 compras com 63 itens, 63 entradas
 -- (origem: itens de compra) e 206 saídas de estoque (origem: itens de pedido).
 -- =====================================================================
@@ -108,7 +108,9 @@ INSERT INTO public.produtos (descricao, preco, estoque) VALUES
     ('Sapatênis masculino', 159.90, 0),
     ('Sapatilha feminina bico fino', 89.90, 0),
     ('Tênis infantil com velcro', 119.90, 0),
-    ('Botina de segurança com bico de aço', 139.90, 0);
+    ('Botina de segurança com bico de aço', 139.90, 0),
+    -- Produto sem movimentos: permanece com estoque 0 (relatório de produtos sem estoque)
+    ('Cafeteira elétrica 15 xícaras', 189.90, 0);
 
 -- Pedidos
 INSERT INTO public.pedidos (data, status, id_pessoas)
@@ -775,7 +777,7 @@ COMMIT;
 -- Consultas de conferência (descomente para executar).
 -- Os valores esperados consideram um banco que só contém esta carga.
 -- =====================================================================
--- Contagens esperadas: 25, 50, 100, 230, 88, 41, 63, 269
+-- Contagens esperadas: 25, 51, 100, 230, 88, 41, 63, 269
 -- SELECT (SELECT COUNT(*) FROM public.pessoas) AS pessoas,
 --        (SELECT COUNT(*) FROM public.produtos) AS produtos,
 --        (SELECT COUNT(*) FROM public.pedidos) AS pedidos,

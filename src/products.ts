@@ -3,7 +3,7 @@ import { PoolClient } from 'pg';
 import { pool } from './database';
 import { translateError, ValidationError } from './errors';
 
-type ProductRow = {
+export type ProductRow = {
     id: number;
     descricao: string;
     preco: string;
@@ -23,7 +23,7 @@ export class Product implements ProductData {
     }
 }
 
-function toProduct(row: ProductRow): Product {
+export function toProduct(row: ProductRow): Product {
     return new Product(row.id, row.descricao, Number(row.preco), Number(row.estoque));
 }
 
