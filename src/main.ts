@@ -2,12 +2,6 @@ import { LineCharacter } from './constants';
 import { pool } from './database';
 import { runDemonstration } from './demonstration';
 import { showError } from './errors';
-import { testMovement } from './tests/testsmovement';
-import { testOrders } from './tests/testsorders';
-import { testPayments } from './tests/testspayments';
-import { testPeople } from './tests/testspeople';
-import { testProducts } from './tests/testsproducts';
-import { testPurchases } from './tests/testspurchases';
 
 async function connectToDatabase() {
     console.log(LineCharacter);
